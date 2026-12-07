@@ -12,6 +12,7 @@ Site ve şirket adı henüz belli değil; marka bilgileri tek bir yapılandırma
 - Ton: kurumsal teknoloji şirketi. Güven veren, ciddi, sade.
 - **Sade ama monoton değil:** kaydırmaya tepki veren, katmanlı, akıcı geçişler (Apple ürün sayfaları gibi). Ayrıntı: `my-website-docs/phases/phase-1-design-system.md`.
 - Renk paleti: Gece laciverti + Kobalt (`my-website-docs/decisions/002-color-palette.md`). Kobalt yalnızca butonlarda ve bağlantı/vurgu metinlerinde. Saf beyaz `#FFFFFF` kullanılmaz.
+- Zemin rengi sayfada yalnızca bir kez değişir (lacivert hero → kum). Art arda tam ekran açık/koyu geçiş yok; koyu alanlar kum zeminde yuvarlak köşeli lacivert paneller olarak kullanılır.
 - Font: Instrument Sans (+ kod için JetBrains Mono) — `my-website-docs/decisions/004-typography.md`. Tüm ölçüler: `my-website-docs/design/tokens.md`.
 - Geçişler `prefers-reduced-motion` ayarına uyar.
 
