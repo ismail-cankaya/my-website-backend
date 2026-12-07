@@ -1,0 +1,42 @@
+# Proje Kuralları
+
+Bu kurallar üç repo için de geçerlidir: `my-website-frontend`, `my-website-backend`, `my-website-docs`.
+
+## Proje
+Kurumsal bir **teknoloji şirketi** sitesi: geliştirilen projelerin tanıtımı, blog ve haber yazıları. Blog sitesi değil, kurumsal site.
+Site ve şirket adı henüz belli değil; marka bilgileri tek bir yapılandırma dosyasında tutulur.
+
+## Tasarım
+- "Yapay zekâ ile üretilmiş" görünüm yok. Referans: Apple.
+- Bol boşluk, güçlü tipografi, sade renk paleti, ölçülü ve akıcı geçişler.
+- Ton: kurumsal teknoloji şirketi. Güven veren, ciddi, sade.
+- **Sade ama monoton değil:** kaydırmaya tepki veren, katmanlı, akıcı geçişler (Apple ürün sayfaları gibi). Ayrıntı: `my-website-docs/phases/phase-1-design-system.md`.
+- Renk paleti: Gece laciverti + Kobalt (`my-website-docs/decisions/002-color-palette.md`). Kobalt yalnızca butonlarda ve bağlantı/vurgu metinlerinde. Saf beyaz `#FFFFFF` kullanılmaz.
+- Geçişler `prefers-reduced-motion` ayarına uyar.
+
+### Yasak: yapay zekâ sitelerinin klişeleri
+- **Renkler:** parlayan mor, eflatun, indigo (`#6366F1` vb.), neon camgöbeği, mor→pembe / mor→mavi gradyanlar.
+- **Efektler:** glow / neon parlama, arka plan gradyan lekeleri (blob, mesh), glassmorphism, parıldayan kenarlıklar, "aurora" arka planlar, yıldız/parçacık animasyonları.
+- **Fontlar:** Inter, Geist, Space Grotesk, Manrope, Poppins, Sora, Outfit, Plus Jakarta Sans gibi yapay zekâ ve SaaS şablonlarında aşırı kullanılan fontlar.
+- **İçerik:** emoji, "✨ Yapay zekâ destekli" türü rozetler, her başlıkta gradyan metin, hazır şablon görünümü, gereksiz süsleme.
+- Fontlar Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) eksiksiz desteklemelidir.
+
+## Kod
+- Okunabilirlik her şeyden önce gelir: kısa fonksiyonlar, açık isimler, tek sorumluluk.
+- Karmaşık tek satırlıklar ve "akıllıca" numaralar yok.
+- Mimari kurallar: `my-website-docs/architecture.md` (zorunlu). Özetle:
+  - Backend: özellik bazlı modüller, katmanlar `routes → controller → service → repository`.
+  - Frontend: ince sayfalar, `features/` altında özellikler, animasyonlar yalnızca `components/motion/`, renkler yalnızca token'lardan.
+  - TypeScript `strict`, `any` yok; kod içi isimler ve yorumlar İngilizce.
+
+## Süreç
+- İş phase'lere, her phase adımlara bölünür. Büyük işler birden fazla phase olur.
+- Her phase'in planı önce `my-website-docs/phases/` altına yazılır ve onaylanır.
+
+## Git
+- Dallar: `main`, `test`, `phase-N-kisa-ad`. Akış: phase dalı → `test` → `main`.
+- Phase dalı her zaman `test`'ten açılır.
+- Commit mesajları Conventional Commits, İngilizce: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...`.
+- Commit'lerde Claude etiketi, `Co-Authored-By` veya `Claude-Session` satırı **bulunmaz**.
+- **Push ve merge yalnızca açık onayla yapılır.**
+- **`main` = canlı.** `main`'e yalnızca testleri tamamlanmış ve canlıya uygun işler girer. Phase dalları önce `test`'e merge edilir; `test` → `main` ayrı bir onayla ve ancak testler geçtikten sonra yapılır. (Tek istisna: Phase 0 kurulumu.)
