@@ -31,6 +31,13 @@ Site ve şirket adı henüz belli değil; marka bilgileri tek bir yapılandırma
   - Frontend: ince sayfalar, `features/` altında özellikler, animasyonlar yalnızca `components/motion/`, renkler yalnızca token'lardan.
   - TypeScript `strict`, `any` yok; kod içi isimler ve yorumlar İngilizce.
 
+## Kod rehberleri (frontend ve backend, tüm phase'ler)
+- Her repoda `docs/` klasörü vardır. Yazılan **her kod dosyası** için bir rehber dosyası bulunur.
+- Yol kodu birebir yansıtır: `src/components/ui/Button.tsx` → `docs/src/components/ui/Button.tsx.md`; kökteki dosyalar: `next.config.ts` → `docs/next.config.ts.md`.
+- Kapsam: `.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`, `.css` (testler dahil). Kapsam dışı: JSON veri/ayar dosyaları, otomatik üretilen dosyalar (`next-env.d.ts`).
+- Rehber Türkçe yazılır, şablon: `my-website-docs/templates/code-guide-template.md`. Özet + ayrıntılı açıklama + kullanılan kavramların adları.
+- Kod değişince rehberi **aynı commit'te** güncellenir. `npm run docs:check` eksik rehberi yakalar ve commit öncesi otomatik çalışır.
+
 ## Süreç
 - İş phase'lere, her phase adımlara bölünür. Büyük işler birden fazla phase olur.
 - Her phase'in planı önce `my-website-docs/phases/` altına yazılır ve onaylanır.
