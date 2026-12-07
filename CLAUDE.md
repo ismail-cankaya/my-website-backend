@@ -10,6 +10,8 @@ Site ve şirket adı henüz belli değil; marka bilgileri tek bir yapılandırma
 - "Yapay zekâ ile üretilmiş" görünüm yok. Referans: Apple.
 - Bol boşluk, güçlü tipografi, sade renk paleti, ölçülü ve akıcı geçişler.
 - Ton: kurumsal teknoloji şirketi. Güven veren, ciddi, sade.
+- **Sade ama monoton değil:** kaydırmaya tepki veren, katmanlı, akıcı geçişler (Apple ürün sayfaları gibi). Ayrıntı: `my-website-docs/phases/phase-1-design-system.md`.
+- Renk paleti: Gece laciverti + Kobalt (`my-website-docs/decisions/002-color-palette.md`). Kobalt yalnızca butonlarda ve bağlantı/vurgu metinlerinde. Saf beyaz `#FFFFFF` kullanılmaz.
 - Geçişler `prefers-reduced-motion` ayarına uyar.
 
 ### Yasak: yapay zekâ sitelerinin klişeleri
@@ -22,7 +24,10 @@ Site ve şirket adı henüz belli değil; marka bilgileri tek bir yapılandırma
 ## Kod
 - Okunabilirlik her şeyden önce gelir: kısa fonksiyonlar, açık isimler, tek sorumluluk.
 - Karmaşık tek satırlıklar ve "akıllıca" numaralar yok.
-- Katmanlar ayrık tutulur (backend: routes → controllers → services → veri erişimi).
+- Mimari kurallar: `my-website-docs/architecture.md` (zorunlu). Özetle:
+  - Backend: özellik bazlı modüller, katmanlar `routes → controller → service → repository`.
+  - Frontend: ince sayfalar, `features/` altında özellikler, animasyonlar yalnızca `components/motion/`, renkler yalnızca token'lardan.
+  - TypeScript `strict`, `any` yok; kod içi isimler ve yorumlar İngilizce.
 
 ## Süreç
 - İş phase'lere, her phase adımlara bölünür. Büyük işler birden fazla phase olur.
@@ -34,3 +39,4 @@ Site ve şirket adı henüz belli değil; marka bilgileri tek bir yapılandırma
 - Commit mesajları Conventional Commits, İngilizce: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...`.
 - Commit'lerde Claude etiketi, `Co-Authored-By` veya `Claude-Session` satırı **bulunmaz**.
 - **Push ve merge yalnızca açık onayla yapılır.**
+- **`main` = canlı.** `main`'e yalnızca testleri tamamlanmış ve canlıya uygun işler girer. Phase dalları önce `test`'e merge edilir; `test` → `main` ayrı bir onayla ve ancak testler geçtikten sonra yapılır. (Tek istisna: Phase 0 kurulumu.)
