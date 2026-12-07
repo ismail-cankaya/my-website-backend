@@ -3,14 +3,21 @@
 Bu kurallar üç repo için de geçerlidir: `my-website-frontend`, `my-website-backend`, `my-website-docs`.
 
 ## Proje
-Kurumsal bir şirket sitesi: geliştirilen projelerin tanıtımı, blog ve haber yazıları. Blog sitesi değil, kurumsal site.
+Kurumsal bir **teknoloji şirketi** sitesi: geliştirilen projelerin tanıtımı, blog ve haber yazıları. Blog sitesi değil, kurumsal site.
 Site ve şirket adı henüz belli değil; marka bilgileri tek bir yapılandırma dosyasında tutulur.
 
 ## Tasarım
 - "Yapay zekâ ile üretilmiş" görünüm yok. Referans: Apple.
 - Bol boşluk, güçlü tipografi, sade renk paleti, ölçülü ve akıcı geçişler.
-- Yasak: gradyan bombardımanı, glow efektleri, emoji, hazır şablon görünümü, gereksiz süsleme.
+- Ton: kurumsal teknoloji şirketi. Güven veren, ciddi, sade.
 - Geçişler `prefers-reduced-motion` ayarına uyar.
+
+### Yasak: yapay zekâ sitelerinin klişeleri
+- **Renkler:** parlayan mor, eflatun, indigo (`#6366F1` vb.), neon camgöbeği, mor→pembe / mor→mavi gradyanlar.
+- **Efektler:** glow / neon parlama, arka plan gradyan lekeleri (blob, mesh), glassmorphism, parıldayan kenarlıklar, "aurora" arka planlar, yıldız/parçacık animasyonları.
+- **Fontlar:** Inter, Geist, Space Grotesk, Manrope, Poppins, Sora, Outfit, Plus Jakarta Sans gibi yapay zekâ ve SaaS şablonlarında aşırı kullanılan fontlar.
+- **İçerik:** emoji, "✨ Yapay zekâ destekli" türü rozetler, her başlıkta gradyan metin, hazır şablon görünümü, gereksiz süsleme.
+- Fontlar Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) eksiksiz desteklemelidir.
 
 ## Kod
 - Okunabilirlik her şeyden önce gelir: kısa fonksiyonlar, açık isimler, tek sorumluluk.
