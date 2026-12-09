@@ -1,0 +1,33 @@
+import { z } from "zod";
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().positive().default(4000),
+  DATABASE_URL: z.url(),
+  FRONTEND_URL: z.url(),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "silent"]).default("info"),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+type EnvSource = Record<string, string | undefined>;
+
+function describeIssues(issues: z.core.$ZodIssue[]): string {
+  return issues.map((issue) => `${issue.path.join(".")} (${issue.message})`).join(", ");
+}
+
+/**
+ * Validates the environment once, at start-up (Fail Fast): a missing or wrong
+ * setting stops the app with a message naming every bad field.
+ */
+export function parseEnv(source: EnvSource): Env {
+  const result = envSchema.safeParse(source);
+
+  if (!result.success) {
+    throw new Error(`Invalid environment: ${describeIssues(result.error.issues)}`);
+  }
+
+  return result.data;
+}
+
+export const env = parseEnv(process.env);
