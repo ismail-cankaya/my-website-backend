@@ -9,7 +9,7 @@
 1. `createApp().listen(env.PORT)` sunucuyu açar ve "API listening" log'unu yazar.
 2. İşletim sistemi `SIGINT` (terminalde Ctrl+C) veya `SIGTERM` (Docker, sunucu yöneticisi) gönderirse `shutDown` çalışır.
 3. `server.close()` yeni bağlantı almayı durdurur, açık istekler bitince geri çağrısını çalıştırır.
-4. Veritabanı bağlantısı kapatılır (Görev 3'ten itibaren) ve `process.exit(0)` ile çıkılır.
+4. `prisma.$disconnect()` veritabanı bağlantılarını kapatır ve `process.exit(0)` ile çıkılır.
 
 ## Kod üzerinden açıklama
 ```ts
@@ -26,6 +26,7 @@ process.on("SIGTERM", shutDown);
 - `src/app.ts`: kurulan uygulama
 - `src/config/env.ts`: `PORT`
 - `src/shared/logger.ts`: açılış ve kapanış log'ları
+- `src/database/prisma.ts`: kapanışta bağlantıları kapatılan veritabanı istemcisi
 
 ## Dikkat
 - Windows terminalinde Ctrl+C `SIGINT` gönderir; `SIGTERM` daha çok Linux sunucularda ve Docker'da görülür.
