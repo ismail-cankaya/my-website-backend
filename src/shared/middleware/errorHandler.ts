@@ -22,9 +22,31 @@ const BODY_PARSER_ERRORS: Record<string, AppError> = {
   }),
 };
 
+const unsupportedMediaType = new AppError({
+  code: "UNSUPPORTED_MEDIA_TYPE",
+  message: "The request body uses an unsupported charset or encoding",
+  status: 415,
+});
+
 function getBodyParserError(error: unknown): AppError | undefined {
   if (typeof error !== "object" || error === null || !("type" in error)) return undefined;
   return typeof error.type === "string" ? BODY_PARSER_ERRORS[error.type] : undefined;
+}
+
+// Express and its middleware mark errors caused by the request with a 4xx
+// `status` and `expose: true` (the http-errors convention).
+function getClientError(error: unknown): AppError | undefined {
+  if (typeof error !== "object" || error === null) return undefined;
+  if (!("status" in error) || !("expose" in error)) return undefined;
+  if (typeof error.status !== "number" || error.expose !== true) return undefined;
+  if (error.status < 400 || error.status > 499) return undefined;
+
+  if (error.status === 415) return unsupportedMediaType;
+  return new AppError({
+    code: "BAD_REQUEST",
+    message: "The request could not be read",
+    status: error.status,
+  });
 }
 
 function toAppError(error: unknown): AppError {
@@ -32,6 +54,9 @@ function toAppError(error: unknown): AppError {
 
   const bodyParserError = getBodyParserError(error);
   if (bodyParserError) return bodyParserError;
+
+  const clientError = getClientError(error);
+  if (clientError) return clientError;
 
   // Unexpected: the details go to the log, never to the response.
   logger.error({ err: error }, "Unhandled error");

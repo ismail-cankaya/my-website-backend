@@ -11,6 +11,9 @@ Middleware'lerin her biri ayrı ayrı doğru olabilir ama yanlış sırada eklen
 | Bilinmeyen adres | `GET /api/v1/nope` | `404`, JSON, `NOT_FOUND` |
 | Bozuk JSON | gövde `{"a":` | `400 INVALID_JSON` |
 | Büyük gövde | 101 kb | `413 PAYLOAD_TOO_LARGE` |
+| Desteklenmeyen karakter kümesi | `charset=latin1` | `415 UNSUPPORTED_MEDIA_TYPE` (sunucu hatası değil) |
+| Bilinmeyen sıkıştırma | `Content-Encoding: xyz` | `415 UNSUPPORTED_MEDIA_TYPE` |
+| İstek kimliği | bozuk JSON | yanıtta `x-request-id` var (logger reddedilen isteği de gördü) |
 | Frontend | `Origin: http://localhost:3000` | `access-control-allow-origin` aynı adres |
 | Başka site | `Origin: https://evil.example` | başlık **yok** |
 | Güvenlik | herhangi | `x-content-type-options: nosniff`, `x-powered-by` yok |

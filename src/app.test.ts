@@ -35,6 +35,36 @@ describe("createApp", () => {
     expect(response.body.error.code).toBe("PAYLOAD_TOO_LARGE");
   });
 
+  it("answers a body in an unsupported charset with 415, not a server error", async () => {
+    const response = await request(app)
+      .post("/api/v1/nope")
+      .set("Content-Type", "application/json; charset=latin1")
+      .send('{"a":1}');
+
+    expect(response.status).toBe(415);
+    expect(response.body.error.code).toBe("UNSUPPORTED_MEDIA_TYPE");
+  });
+
+  it("answers a body in an unknown compression with 415, not a server error", async () => {
+    const response = await request(app)
+      .post("/api/v1/nope")
+      .set("Content-Type", "application/json")
+      .set("Content-Encoding", "xyz")
+      .send('{"a":1}');
+
+    expect(response.status).toBe(415);
+    expect(response.body.error.code).toBe("UNSUPPORTED_MEDIA_TYPE");
+  });
+
+  it("gives every response a request id, even one the body parser rejected", async () => {
+    const response = await request(app)
+      .post("/api/v1/nope")
+      .set("Content-Type", "application/json")
+      .send('{"a":');
+
+    expect(response.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
   it("lets the frontend call the API from a browser", async () => {
     const response = await request(app).get("/api/v1/nope").set("Origin", "http://localhost:3000");
 

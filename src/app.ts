@@ -15,11 +15,12 @@ export function createApp(): Express {
   const app = express();
 
   app.disable("x-powered-by");
+  // First, so every request is logged: also the ones cors or express.json() end early.
+  app.use(requestLogger);
   app.use(helmet());
   // An array (not a string) makes cors answer only a matching Origin.
   app.use(cors({ origin: [new URL(env.FRONTEND_URL).origin] }));
   app.use(express.json({ limit: "100kb" }));
-  app.use(requestLogger);
 
   app.use("/api/v1", apiRouter);
 

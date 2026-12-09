@@ -21,10 +21,10 @@ PORT: z.coerce.number().int().positive().default(4000),
 `coerce` (zorlama): `"4000"` metnini `4000` sayısına çevirir. Sonra tam sayı ve pozitif mi diye bakar. Değer hiç verilmemişse `4000` kullanılır. `"four thousand"` sayıya çevrilemez, doğrulama düşer.
 
 ```ts
-DATABASE_URL: z.url(),
-FRONTEND_URL: z.url(),
+DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+FRONTEND_URL: z.url({ protocol: /^https?$/ }),
 ```
-Zorunlu alanlar: varsayılan yok. `"localhost"` gibi şemasız bir metin geçerli adres sayılmaz (`http://localhost:3000` olmalı).
+Zorunlu alanlar: varsayılan yok. Yalnızca "adres gibi görünmesi" yetmez, **şeması** (`://`'den önceki kısım) da kontrol edilir: `FRONTEND_URL` `http` ya da `https`, `DATABASE_URL` `postgres` ya da `postgresql` ile başlamalı. Neden? `localhost:3000` yazıldığında (başta `http://` unutulmuş) tarayıcı standardı bunu `localhost` adlı bir şema sanır ve geçerli bir adres sayar. Kontrol olmasaydı uygulama açılır, ama CORS frontend'i sessizce engellerdi. Hata açılışta yakalanmalı, ilk istekte değil.
 
 ```ts
 export type Env = z.infer<typeof envSchema>;

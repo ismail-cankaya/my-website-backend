@@ -26,6 +26,18 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...validSource, FRONTEND_URL: "localhost" })).toThrow(/FRONTEND_URL/);
   });
 
+  it("rejects a FRONTEND_URL without http or https", () => {
+    expect(() => parseEnv({ ...validSource, FRONTEND_URL: "localhost:3000" })).toThrow(
+      /FRONTEND_URL/,
+    );
+  });
+
+  it("rejects a DATABASE_URL that is not a PostgreSQL address", () => {
+    expect(() => parseEnv({ ...validSource, DATABASE_URL: "localhost:5434/my_website" })).toThrow(
+      /DATABASE_URL/,
+    );
+  });
+
   it("rejects a PORT that is not a number", () => {
     expect(() => parseEnv({ ...validSource, PORT: "four thousand" })).toThrow(/PORT/);
   });
