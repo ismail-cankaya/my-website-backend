@@ -3,7 +3,7 @@
 > **Özet:** Bütün özellik modüllerinin route'larının toplandığı ana yönlendirici. `app.ts` onu `/api/v1` adresi altında sunar.
 
 ## Ne işe yarar?
-Her modül (`health`, Phase 5'te `projects`, `posts`…) kendi route dosyasını yazar ve buraya tek satırla eklenir. `app.ts` modülleri tek tek tanımak zorunda kalmaz; yeni modül eklemek yalnızca bu dosyaya dokunur.
+Her modül (`health`, Phase 5'te `projects`, `posts`…) kendi route dosyasını yazar ve buraya tek satırla eklenir. Örnek: `apiRouter.use("/health", healthRouter);`. `app.ts` modülleri tek tek tanımak zorunda kalmaz; yeni modül eklemek yalnızca bu dosyaya dokunur.
 
 ## Kod üzerinden açıklama
 ```ts
@@ -17,4 +17,4 @@ export const apiRouter = Router();
 
 ## Bağlantılı dosyalar
 - `src/app.ts`: bu yönlendiriciyi `/api/v1`'e bağlar
-- `src/modules/*/…routes.ts`: buraya eklenen modül route'ları
+- `src/modules/health/health.routes.ts`: ilk eklenen modül (`/api/v1/health`)
