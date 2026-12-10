@@ -15,8 +15,14 @@ response.status(201).json({ data: project });
 ```
 Yeni kaynak oluşturulunca HTTP `201 Created`.
 
+```ts
+await deleteProject(id);
+response.status(204).end();
+```
+Silme ve sıralama yanıtında gövde yok: `204 No Content`. Yayınla, kaldır ve değişiklikleri at ise projenin yeni hâlini döner; panel ekranı ek bir istek atmadan günceller.
+
 ## Kullanılan kavramlar
-- **Thin controller**, **HTTP 201**.
+- **Thin controller**, **HTTP 201 / 204**.
 
 ## Bağlantılı dosyalar
 - `projects.admin.routes.ts`, `projects.admin.service.ts`, `src/modules/auth/requireAuth.ts`

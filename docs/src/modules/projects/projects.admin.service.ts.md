@@ -1,6 +1,6 @@
 # `src/modules/projects/projects.admin.service.ts`
 
-> **Özet:** Admin proje işlerinin kuralları: listele, oku, oluştur, kaydet. Kaydetmek siteyi değiştirmez; yalnızca taslak değişir.
+> **Özet:** Admin proje işlerinin kuralları: listele, oku, oluştur, kaydet, yayınla, yayından kaldır, değişiklikleri at, sil, sırala. Kaydetmek siteyi değiştirmez; site yalnızca yayınlayınca değişir.
 
 ## Ne işe yarar?
 Controller'dan gelen isteği repository işlemlerine çevirir ve kuralları uygular: bulunamayan proje `404`, eski sürümle kaydetme `409 EDIT_CONFLICT`.
@@ -20,8 +20,41 @@ return getAdminProject(input.id);
 ```
 Kayıttan sonra taslak yeniden okunur: yanıt yeni `version`'ı, `updatedAt`'i ve `updatedBy`'ı taşır. Panel bir sonraki kayıtta bu sürümü gönderir.
 
+### Yayınlama
+```ts
+const draft = await findDraftOrThrow(id);
+if (draft.version !== version) throw editConflict();
+const project = parsePublishable(readProjectDraftContent(draft.content));
+await assertSlugsAreFree(id, project);
+const outcome = await writePublishedProject({ … });
+```
+Sıra bilinçli:
+1. Proje yoksa `404`.
+2. Admin'in gördüğü sürüm eskiyse `409 EDIT_CONFLICT`: admin görmediği bir içeriği yayınlamaz. İçerik kontrolünden önce, çünkü eski bir içeriğin eksiklerini bildirmenin anlamı yok.
+3. Sıkı kontrol (`projectPublishSchema`): eksikler `400 VALIDATION_ERROR` ve `details` ile döner (`translations.en.title`).
+4. Slug kontrolü: başka bir proje bu slug'ı **herhangi bir dilde** kullanıyorsa `409 SLUG_TAKEN`. Veritabanı yalnızca "aynı dilde aynı slug"u engelleyebilir; "TR slug'ım başka projenin EN slug'ı" durumunu bu kontrol yakalar.
+5. Yazma, tek transaction'da (repository).
+
+```ts
+details.push({ path: `translations.${locale}.slug`, message: `Used by another project (${owner.locale})` });
+```
+Hata, **bu** projenin hangi alanının sorunlu olduğunu gösterir (panel o alanı kırmızı yapar) ve öteki projenin o slug'ı hangi dilde kullandığını söyler. Bir proje kendi iki dilinde aynı slug'ı kullanabilir (`crm` / `crm`); `exceptId` projenin kendisini aramadan çıkarır.
+
+### Öteki işler
+| Fonksiyon | Kural |
+|---|---|
+| `unpublishProject` | Proje yoksa `404`; zaten sitede değilse `409 NOT_PUBLISHED` |
+| `discardProjectChanges` | Proje yoksa `404`; hiç yayınlanmadıysa `409 NEVER_PUBLISHED` (dönülecek hâl yok); varsa yayın satırları taslağa geri yazılır, `version` artar |
+| `deleteProject` | Yoksa `404`. Onay sorusu panelin işi (Phase 6) |
+| `reorderProjects` | `ids` her projeyi **tam bir kez** içermeli (eksik, fazla, tekrar → `400`); doğruysa sıra hemen uygulanır, yayın beklemez |
+
+```ts
+const isEveryProjectOnce = sent.size === ids.length && sent.size === known.size && ids.every((id) => known.has(id));
+```
+Üç koşul: tekrar yok (`Set` tekrarı atar; boyutu listeyle aynıysa tekrar yoktur), sayı tutuyor, her id gerçekten var. Üçü birlikte "aynı küme" demektir.
+
 ## Kullanılan kavramlar
-- **Service layer**, **optimistic locking**, **HTTP 404 / 409**.
+- **Service layer**, **optimistic locking**, **HTTP 404 / 409**, **guard clause** (koşul sağlanmıyorsa hemen hata fırlatıp çıkmak), **Set**.
 
 ## Bağlantılı dosyalar
-- `projectDrafts.repository.ts`, `projects.draft.mapper.ts`, `projects.admin.controller.ts`
+- `projectDrafts.repository.ts`, `projects.repository.ts` (`findProjectRecord`, `findSlugOwners`), `projects.draft.mapper.ts`, `projects.draft.schema.ts`, `projects.admin.controller.ts`

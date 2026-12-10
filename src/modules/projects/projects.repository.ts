@@ -1,6 +1,6 @@
 import { prisma } from "../../database/prisma.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-import { LOCALES } from "../../shared/locale.js";
+import { LOCALES, type Locale } from "../../shared/locale.js";
 
 // What every project query loads: both translations and the metrics in order.
 export const projectInclude = {
@@ -34,5 +34,25 @@ export async function findPublishedProjectBySlug(slug: string): Promise<ProjectR
     where: { ...publishedWhere, translations: { some: { slug } } },
     include: projectInclude,
     orderBy: { id: "asc" },
+  });
+}
+
+/** A project's published rows, whatever its status (admin side). */
+export async function findProjectRecord(id: string): Promise<ProjectRecord | null> {
+  return prisma.project.findUnique({ where: { id }, include: projectInclude });
+}
+
+/**
+ * The translations of *other* projects that use any of `slugs`, in any
+ * language. A slug belongs to one project across languages: the site finds
+ * the project from another language's slug when the language is switched.
+ */
+export async function findSlugOwners(input: {
+  slugs: string[];
+  exceptId: string;
+}): Promise<Array<{ slug: string; locale: Locale }>> {
+  return prisma.projectTranslation.findMany({
+    where: { slug: { in: input.slugs }, projectId: { not: input.exceptId } },
+    select: { slug: true, locale: true },
   });
 }
