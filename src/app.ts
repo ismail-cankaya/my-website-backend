@@ -2,7 +2,7 @@ import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import { env } from "./config/env.js";
-import { apiRouter } from "./modules/router.js";
+import { createApiRouter } from "./modules/router.js";
 import { errorHandler } from "./shared/middleware/errorHandler.js";
 import { notFoundHandler } from "./shared/middleware/notFoundHandler.js";
 import { requestLogger } from "./shared/middleware/requestLogger.js";
@@ -22,7 +22,7 @@ export function createApp(): Express {
   app.use(cors({ origin: [new URL(env.FRONTEND_URL).origin] }));
   app.use(express.json({ limit: "100kb" }));
 
-  app.use("/api/v1", apiRouter);
+  app.use("/api/v1", createApiRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

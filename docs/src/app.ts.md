@@ -11,7 +11,7 @@ Bir istek şu sırayla geçer:
 2. `helmet()`: yanıta güvenlik başlıkları ekler (ör. `X-Content-Type-Options: nosniff`).
 3. `cors(...)`: tarayıcıdan yalnızca frontend adresinin API'yi çağırmasına izin verir.
 4. `express.json({ limit: "100kb" })`: JSON gövdeyi okur, `req.body`'ye koyar; 100 kb'tan büyüğünü reddeder.
-5. `/api/v1` → `apiRouter`: modüllerin route'ları.
+5. `/api/v1` → `createApiRouter()`: modüllerin route'ları. Her `createApp()` kendi yönlendiricilerini üretir (bkz. `src/modules/router.ts`).
 6. `notFoundHandler`: hiçbir route eşleşmediyse `404`.
 7. `errorHandler`: yukarıdaki herhangi bir adımda oluşan hatayı JSON yanıta çevirir.
 
