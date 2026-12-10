@@ -11,6 +11,7 @@ export default defineConfig({
       LOG_LEVEL: "silent",
       DATABASE_URL: "postgresql://test:test@localhost:5434/unit_tests_do_not_connect",
       FRONTEND_URL: "http://localhost:3000",
+      JWT_SECRET: "unit-test-secret-that-is-at-least-32-characters",
     },
   },
 });

@@ -9,7 +9,8 @@ Ortam doğrulaması bozulursa uygulama yanlış ayarla açılabilir (ör. port `
 1. `validSource` geçerli bir ortam örneğidir. Her test onu kopyalayıp (`{ ...validSource, ... }`) tek bir alanı bozar.
 2. Geçerli durumda: `"4000"` → `4000` sayısı; verilmeyen `LOG_LEVEL` → `"info"`, `NODE_ENV` → `"development"`.
 3. Hatalı durumlarda `toThrow(/DATABASE_URL/)`: fırlatılan hata mesajında alanın adı geçmeli.
-4. Şemasız adres testleri: `FRONTEND_URL: "localhost:3000"` ve `DATABASE_URL: "localhost:5434/my_website"` reddedilmeli. İkisi de "adres gibi" görünür; sık yapılan bir yazım hatasıdır.
+4. `JWT_SECRET` 31 karakterse reddedilmeli; kısa bir anahtar tahmin edilebilir.
+5. Şemasız adres testleri: `FRONTEND_URL: "localhost:3000"` ve `DATABASE_URL: "localhost:5434/my_website"` reddedilmeli. İkisi de "adres gibi" görünür; sık yapılan bir yazım hatasıdır.
 5. Son test iki alanı birden siler ve mesajda ikisinin de geçtiğini kontrol eder.
 
 ## Kod üzerinden açıklama

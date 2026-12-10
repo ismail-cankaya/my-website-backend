@@ -17,9 +17,10 @@ env: {
   LOG_LEVEL: "silent",
   DATABASE_URL: "postgresql://test:test@localhost:5434/unit_tests_do_not_connect",
   FRONTEND_URL: "http://localhost:3000",
+  JWT_SECRET: "unit-test-secret-that-is-at-least-32-characters",
 },
 ```
-`src/config/env.ts` içe aktarıldığı anda ortamı doğrular ve hatalıysa hata fırlatır (**Fail Fast**). Testlerde bu kontrolün geçmesi için geçerli birer değer gerekir. `DATABASE_URL`'deki veritabanı adı bilerek "bağlanma" diyor: birim testi gerçekten bağlanmaya çalışırsa hata hemen anlaşılır. `LOG_LEVEL: "silent"` test çıktısını log satırlarıyla doldurmaz.
+`src/config/env.ts` içe aktarıldığı anda ortamı doğrular ve hatalıysa hata fırlatır (**Fail Fast**). Testlerde bu kontrolün geçmesi için geçerli birer değer gerekir. `DATABASE_URL`'deki veritabanı adı bilerek "bağlanma" diyor: birim testi gerçekten bağlanmaya çalışırsa hata hemen anlaşılır. `LOG_LEVEL: "silent"` test çıktısını log satırlarıyla doldurmaz. `JWT_SECRET` yalnızca testlerde belirteç imzalamak içindir; gerçek bir anahtar değildir.
 
 ## Kullanılan kavramlar
 - **Unit test (birim testi):** Tek bir fonksiyonu veya modülü, dış dünyadan (veritabanı, ağ) yalıtarak test etmek.

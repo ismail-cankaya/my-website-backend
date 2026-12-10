@@ -11,9 +11,10 @@ Bir istek şu sırayla geçer:
 2. `helmet()`: yanıta güvenlik başlıkları ekler (ör. `X-Content-Type-Options: nosniff`).
 3. `cors(...)`: tarayıcıdan yalnızca frontend adresinin API'yi çağırmasına izin verir.
 4. `express.json({ limit: "100kb" })`: JSON gövdeyi okur, `req.body`'ye koyar; 100 kb'tan büyüğünü reddeder.
-5. `/api/v1` → `createApiRouter()`: modüllerin route'ları. Her `createApp()` kendi yönlendiricilerini üretir (bkz. `src/modules/router.ts`).
-6. `notFoundHandler`: hiçbir route eşleşmediyse `404`.
-7. `errorHandler`: yukarıdaki herhangi bir adımda oluşan hatayı JSON yanıta çevirir.
+5. `cookieParser()`: `Cookie` başlığını okuyup `request.cookies`'e koyar (oturum çerezi). Express 5 çerez yazabilir ama gelen çerezi okumaz.
+6. `/api/v1` → `createApiRouter()`: modüllerin route'ları. Her `createApp()` kendi yönlendiricilerini üretir (bkz. `src/modules/router.ts`).
+7. `notFoundHandler`: hiçbir route eşleşmediyse `404`.
+8. `errorHandler`: yukarıdaki herhangi bir adımda oluşan hatayı JSON yanıta çevirir.
 
 ## Kod üzerinden açıklama
 ```ts
@@ -31,7 +32,7 @@ app.use(cors({ origin: [new URL(env.FRONTEND_URL).origin] }));
 ```ts
 app.use(express.json({ limit: "100kb" }));
 ```
-Gövde sınırı, birinin dev bir istek göndererek sunucunun belleğini doldurmasını zorlaştırır. Bu phase'de gövde alan uç yok; Phase 5'teki admin uçları için şimdiden kuruludur.
+Gövde sınırı, birinin dev bir istek göndererek sunucunun belleğini doldurmasını zorlaştırır. Gövde alan ilk uç giriştir (`POST /api/v1/auth/login`); Phase 5b'deki admin uçları da aynı sınırla çalışacak.
 
 ## Kullanılan kavramlar
 - **Middleware Pattern / Chain of Responsibility:** İstek sıralı fonksiyonlardan geçer.

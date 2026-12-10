@@ -27,3 +27,4 @@ Neden paylaşılan bir nesne değil de her çağrıda yeni yönlendirici üreten
 - `src/modules/health/health.routes.ts`: `/api/v1/health`
 - `src/modules/projects/projects.routes.ts`: `/api/v1/projects`
 - `src/modules/posts/posts.routes.ts`: `/api/v1/posts`
+- `src/modules/auth/auth.routes.ts`: `/api/v1/auth` (`createAuthRouter()`, kendi hız sınırı sayacıyla)

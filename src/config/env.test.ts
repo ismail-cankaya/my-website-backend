@@ -5,6 +5,7 @@ const validSource = {
   DATABASE_URL: "postgresql://user:secret@localhost:5434/my_website",
   FRONTEND_URL: "http://localhost:3000",
   PORT: "4000",
+  JWT_SECRET: "a-secret-of-at-least-thirty-two-characters",
 };
 
 describe("parseEnv", () => {
@@ -16,6 +17,10 @@ describe("parseEnv", () => {
     expect(env.NODE_ENV).toBe("development");
     expect(env.DATABASE_URL).toBe(validSource.DATABASE_URL);
     expect(env.FRONTEND_URL).toBe("http://localhost:3000");
+  });
+
+  it("rejects a short JWT_SECRET", () => {
+    expect(() => parseEnv({ ...validSource, JWT_SECRET: "a".repeat(31) })).toThrow(/JWT_SECRET/);
   });
 
   it("rejects a missing DATABASE_URL", () => {

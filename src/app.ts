@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
@@ -21,6 +22,8 @@ export function createApp(): Express {
   // An array (not a string) makes cors answer only a matching Origin.
   app.use(cors({ origin: [new URL(env.FRONTEND_URL).origin] }));
   app.use(express.json({ limit: "100kb" }));
+  // Reads the Cookie header into request.cookies (the session cookie).
+  app.use(cookieParser());
 
   app.use("/api/v1", createApiRouter());
 
