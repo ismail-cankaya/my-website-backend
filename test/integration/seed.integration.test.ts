@@ -1,6 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { seedDatabase } from "../../prisma/seed-data/seedDatabase.js";
 import { prisma } from "../../src/database/prisma.js";
+import { toProjectDraftContent } from "../../src/modules/projects/projects.draft.mapper.js";
+import { projectDraftContentSchema } from "../../src/modules/projects/projects.draft.schema.js";
+import { projectInclude } from "../../src/modules/projects/projects.repository.js";
 import { resetDatabase } from "./resetDatabase.js";
 
 async function countRows() {
@@ -88,6 +91,20 @@ describe("seedDatabase", () => {
     }
     expect(projects.every((project) => project.draft.id === project.id)).toBe(true);
     expect(projects.every((project) => project.draft.sortOrder === project.sortOrder)).toBe(true);
+  });
+
+  it("every project draft passes the draft schema and matches its published copy", async () => {
+    await seedDatabase(prisma);
+
+    const projects = await prisma.project.findMany({
+      include: { ...projectInclude, draft: true },
+    });
+
+    expect(projects).toHaveLength(4);
+    for (const { draft, ...published } of projects) {
+      const content = projectDraftContentSchema.parse(draft.content);
+      expect(content).toEqual(toProjectDraftContent(published));
+    }
   });
 
   it("stores the post body as Tiptap JSON", async () => {

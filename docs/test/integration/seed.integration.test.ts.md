@@ -9,6 +9,7 @@
 | Rakamlar tek yerde | "gorev-takibi"nin 3 rakamı var, her rakamın 2 çevirisi; ilki `40`, `percent`, TR "daha az toplantı süresi", EN "less time in meetings" |
 | İki kez çalışabilir | Seed iki kez üst üste → sayılar yine 4 / 6 / 8 / 12 |
 | Her içeriğin taslağı var (Phase 5b) | 10 taslak; hepsi `version: 1`, `hasUnpublishedChanges: false`; proje taslağının `id`'si ve `sortOrder`'ı yayın kopyasınınkiyle aynı |
+| Proje taslağı yayın kopyasıyla aynı (Phase 5b) | Her taslak `projectDraftContentSchema`'dan geçer ve `toProjectDraftContent(yayın satırları)` ile birebir eşit |
 | Gövde Tiptap JSON'u | "monolitten-servislere-gecis" gövdesinin `type`'ı `"doc"` ve ilk bloğu var |
 
 ## Kod üzerinden açıklama
@@ -29,6 +30,13 @@ const projects = await prisma.project.findMany({ include: { draft: true } });
 expect(projects.every((project) => project.draft.id === project.id)).toBe(true);
 ```
 Yayın kopyası taslağına `draft` ilişkisiyle ulaşır. `draft` zorunlu bir ilişki olduğu için tipi `null` olamaz; test `id`'lerin eşit olduğunu yine de açıkça gösterir (**shared primary key**).
+
+```ts
+for (const { draft, ...published } of projects) {
+  expect(projectDraftContentSchema.parse(draft.content)).toEqual(toProjectDraftContent(published));
+}
+```
+Seed taslağı ve yayın kopyasını aynı örnek veriden ayrı ayrı yazar. Bu test ikisinin gerçekten aynı içeriği taşıdığını ve taslağın uygulamanın şemasına uyduğunu kanıtlar. Uymasaydı admin paneli seed'den gelen projeleri açamazdı.
 
 ## Kullanılan kavramlar
 - **Integration test:** Seed, Prisma ve PostgreSQL birlikte.

@@ -3,7 +3,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { LOCALES } from "../../shared/locale.js";
 
 // What every project query loads: both translations and the metrics in order.
-const projectInclude = {
+export const projectInclude = {
   translations: true,
   metrics: { orderBy: { position: "asc" }, include: { translations: true } },
 } satisfies Prisma.ProjectInclude;
