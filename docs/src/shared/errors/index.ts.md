@@ -15,6 +15,8 @@ export { NotFoundError } from "./NotFoundError.js";
 ```
 **Re-export:** Bu dosya sınıfı kendisi tanımlamaz, başka dosyadan alıp aynen dışarı verir. İçe aktarmada `.js` uzantısı yazılır; Node.js ESM modunda uzantısız yolu çözmez, TypeScript de derlenmiş dosyanın adını (`.js`) bekler.
 
+`ErrorDetail` bir tiptir; `export { AppError, type ErrorDetail }` satırındaki `type` sözcüğü, derlenmiş JavaScript'te bu adın aranmamasını söyler (tipler çalışma anında yoktur).
+
 ## Kullanılan kavramlar
 - **Barrel file:** Bir klasörün dışa açtığı her şeyi toplayan giriş dosyası.
 - **ESM (ECMAScript Modules):** `import`/`export` ile çalışan standart modül sistemi (`package.json` → `"type": "module"`).

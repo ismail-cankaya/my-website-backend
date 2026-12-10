@@ -30,6 +30,11 @@ Proje kuralı: `any` yasak. `any`, TypeScript'in tip kontrolünü kapatır. Bili
 Backend'de log'lar `pino` ile yazılır (`src/shared/logger.ts`): her satır JSON, seviyeli ve aranabilir. Unutulmuş `console.log` bu yüzden uyarı verir.
 
 ```js
+"@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+```
+Adı `_` ile başlayan parametre "bilerek kullanılmıyor" demektir. Bazen bir parametre yalnızca imza gerektirdiği için (`errorHandler`'daki `_request`) ya da yalnızca tip bilgisi taşıdığı için (`getValidated`'daki `_schema`) yazılır. Diğer kullanılmayan değişkenler hata olmaya devam eder.
+
+```js
 globalIgnores(["dist/**", "coverage/**", "src/generated/**"]),
 ```
 `dist/` derleme çıktısı, `src/generated/` Prisma'nın ürettiği kod: ikisini de biz yazmıyoruz, denetlemek anlamsız.

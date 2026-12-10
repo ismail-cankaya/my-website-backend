@@ -24,6 +24,8 @@ app.get("/boom", async () => {
 ```
 Express 4'te bu hata yakalanmaz, istek asılı kalırdı. Express 5 reddedilen Promise'i `errorHandler`'a iletir. Bu test, controller'larda `try/catch` yazmama kuralımızın dayanağıdır.
 
+Bir test de `details`'in yalnızca `ValidationError` gibi ayrıntı taşıyan hatalarda yanıta girdiğini, diğerlerinde anahtarın hiç olmadığını (`not.toHaveProperty`) kontrol eder.
+
 ## Kullanılan kavramlar
 - **Supertest:** Express uygulamasına gerçek HTTP isteği gönderip yanıtı kontrol eden test aracı.
 - **Test helper (yardımcı fonksiyon):** Tekrarlanan kurulumu (`appThatThrows`) tek yerde toplamak.

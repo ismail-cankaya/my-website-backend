@@ -42,6 +42,11 @@ if (error.status < 400 || error.status > 499) return undefined;
 ```
 Express ve middleware'leri (`http-errors` paketi) isteğin yol açtığı hatalara bir `status` (ör. `415`) ve `expose: true` ("bu hata istemciye gösterilebilir") ekler. Bunları tek tek saymak yerine bu işarete bakılır: yarın başka bir middleware'in 4xx hatası da kendiliğinden doğru yanıtlanır. Bu kontrol olmasaydı, `charset=latin1` gibi istemcinin hatası `500` olarak döner, log'a "sunucu hatası" diye yazılır ve izleme araçları yanlış alarm verirdi. Mesaj yine bizimdir (genel ve İngilizce); kütüphanenin mesajı yanıta konmaz.
 
+```ts
+error: details ? { code, message, details } : { code, message },
+```
+`details` yalnızca hatada varsa yanıta eklenir. `NotFoundError` yanıtında `details` anahtarı hiç bulunmaz (boş dizi ya da `undefined` değil).
+
 **Bilgi sızıntısını önleme:** Bir veritabanı hatası tablo adlarını, bir kütüphane hatası dosya yollarını içerebilir. Bunlar saldırgana sistemin içini gösterir. Ayrıntı log'a gider (geliştirici görür), yanıta yalnızca genel mesaj gider (ziyaretçi görür).
 
 ## Kullanılan kavramlar

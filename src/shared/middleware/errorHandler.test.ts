@@ -1,7 +1,7 @@
 import express from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { NotFoundError } from "../errors/index.js";
+import { NotFoundError, ValidationError } from "../errors/index.js";
 import { errorHandler } from "./errorHandler.js";
 
 function appThatThrows(error: Error) {
@@ -33,6 +33,18 @@ describe("errorHandler", () => {
       error: { code: "INTERNAL_ERROR", message: "Internal server error" },
     });
     expect(response.text).not.toContain("db password leaked");
+  });
+
+  it("includes details only when the error has them", async () => {
+    const withDetails = await request(
+      appThatThrows(new ValidationError("x", [{ path: "a", message: "b" }])),
+    ).get("/boom");
+    const withoutDetails = await request(appThatThrows(new NotFoundError("Project not found"))).get(
+      "/boom",
+    );
+
+    expect(withDetails.body.error.details).toEqual([{ path: "a", message: "b" }]);
+    expect(withoutDetails.body.error).not.toHaveProperty("details");
   });
 
   it("forwards an error thrown in an async handler", async () => {

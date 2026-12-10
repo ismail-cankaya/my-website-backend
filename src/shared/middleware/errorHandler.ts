@@ -66,6 +66,7 @@ function toAppError(error: unknown): AppError {
 /**
  * The single place that turns an error into a response:
  * { "error": { "code": "NOT_FOUND", "message": "..." } }
+ * A ValidationError also lists the wrong fields in "details".
  * Express recognises it as an error handler because it takes four parameters.
  */
 export function errorHandler(
@@ -81,7 +82,9 @@ export function errorHandler(
   }
 
   const appError = toAppError(error);
+  const { code, message, details } = appError;
+
   response.status(appError.status).json({
-    error: { code: appError.code, message: appError.message },
+    error: details ? { code, message, details } : { code, message },
   });
 }
