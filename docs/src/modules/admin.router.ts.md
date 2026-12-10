@@ -8,7 +8,7 @@ Admin uçlarının hepsi giriş ister. Koruma her route'a tek tek eklenseydi bir
 ## Nasıl çalışır? (adım adım)
 1. `requireAuth`: geçerli oturum çerezi yoksa `401 UNAUTHENTICATED`; istek burada biter.
 2. `express.json({ limit: "1mb" })`: gövdeyi okur. İki dilde uzun bir yazı gövdesi 100 KB'ı geçebilir; admin uçları bu yüzden daha büyük gövde kabul eder.
-3. `/projects`, `/posts`: modüllerin admin route'ları (Phase 5b'nin sonraki adımlarında eklenir).
+3. `/projects` → `projectsAdminRouter`; `/posts` Phase 5b'nin sonraki adımında eklenir.
 
 ## Kod üzerinden açıklama
 ```ts
@@ -23,4 +23,5 @@ Sıra önemli: oturum **önce** denetlenir. Tersi olsaydı giriş yapmamış bir
 ## Bağlantılı dosyalar
 - `src/modules/router.ts`: bu router'ı `/admin`'e bağlar
 - `src/modules/auth/requireAuth.ts`: oturum kontrolü
+- `src/modules/projects/projects.admin.routes.ts`: `/projects`
 - `test/integration/admin.integration.test.ts`: testleri

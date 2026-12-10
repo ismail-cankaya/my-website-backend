@@ -1,6 +1,7 @@
 import express, { Router } from "express";
 
 import { requireAuth } from "./auth/requireAuth.js";
+import { projectsAdminRouter } from "./projects/projects.admin.routes.js";
 
 // A post's body in two languages can pass 100 KB; admin requests may carry up to 1 MB.
 const ADMIN_BODY_LIMIT = "1mb";
@@ -16,6 +17,8 @@ export function createAdminRouter(): Router {
 
   adminRouter.use(requireAuth);
   adminRouter.use(express.json({ limit: ADMIN_BODY_LIMIT }));
+
+  adminRouter.use("/projects", projectsAdminRouter);
 
   return adminRouter;
 }
