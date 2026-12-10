@@ -14,6 +14,7 @@ Projeler ve yazılar burada tanımlanır. Frontend'in veri sözleşmesinin (`fea
 | `ProjectMetricTranslation` | Rakamın açıklaması ("daha az toplantı süresi") | Evet |
 | `Post` | Tür (`BLOG`/`NEWS`), kapak, durum, yayın tarihi | Hayır |
 | `PostTranslation` | Adres, başlık, özet, yazar, etiketler, gövde (Tiptap JSON) | Evet |
+| `User` | Admin hesabı: e-posta, ad, şifre özeti, oturum sürümü (`tokenVersion`) | Hayır |
 
 ## Nasıl çalışır? (adım adım)
 1. `generator client`: TypeScript istemcisi `src/generated/prisma/` klasörüne, ESM olarak üretilir.
@@ -61,6 +62,14 @@ body Json // Tiptap document
 ```
 Yazı gövdesi bir belge: tek parça okunur ve yazılır, bu yüzden JSON. Rakamlar ise ayrı tabloda, çünkü her biri tek tek doğrulanabilir alanlardan oluşur.
 
+```prisma
+model User {
+  email        String @unique // always lower case
+  passwordHash String         // argon2id; the plain password is never stored
+  tokenVersion Int    @default(0)
+```
+Admin hesapları (Phase 5a). Şifrenin kendisi hiçbir yerde saklanmaz, yalnızca özeti. `tokenVersion` şifre değişince bir artar; oturum belirteçleri sürümü taşıdığı için eski şifreyle açılmış oturumlar eşleşmez ve düşer. Hesaplar `npm run admin:create` ile açılır.
+
 ## Kullanılan kavramlar
 - **Translation Table Pattern:** Dile bağlı alanlar ayrı bir `*Translation` tablosunda, dil başına bir satır.
 - **Single Table Inheritance:** Benzer türlerin tek tabloda bir tür sütunuyla tutulması.
@@ -74,6 +83,6 @@ Yazı gövdesi bir belge: tek parça okunur ve yazılır, bu yüzden JSON. Rakam
 - `prisma/seed.ts`: bu tabloları doldurur
 
 ## Dikkat
-- "Bir slug bütün dillerde tek kayda ait olmalı" kuralı tek bir kısıtla yazılamaz: bir yazının TR ve EN slug'ı aynı olabilir. Bu kural Phase 5'te servis katmanında kontrol edilecek.
-- `status` ve `publishedAt` bugün kullanılmıyor; seed her şeyi `PUBLISHED` yazar.
+- "Bir slug bütün dillerde tek kayda ait olmalı" kuralı tek bir kısıtla yazılamaz: bir yazının TR ve EN slug'ı aynı olabilir. Bu kural Phase 5b'de, kayıt yazılırken servis katmanında kontrol edilecek.
+- Okuma uçları yalnızca `status = PUBLISHED`, `publishedAt` dolu ve her dilde çevirisi olan kayıtları gösterir (Phase 5a). Seed her şeyi `PUBLISHED` yazar.
 - Migration dosyaları elle değiştirilmez. Şemayı değiştir, `npm run db:migrate` çalıştır.

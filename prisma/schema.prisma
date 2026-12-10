@@ -129,3 +129,15 @@ model PostTranslation {
   @@unique([postId, locale])
   @@unique([locale, slug]) // blog and news share one address space
 }
+
+// An admin who can sign in to the panel. Accounts are opened from the command
+// line (npm run admin:create); there is no sign-up page (Phase 5a, Decision 2).
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  email        String   @unique // always lower case
+  name         String
+  passwordHash String // argon2id; the plain password is never stored
+  tokenVersion Int      @default(0) // goes up when the password changes: older sessions stop working
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
