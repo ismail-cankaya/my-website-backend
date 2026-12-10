@@ -51,7 +51,7 @@ Commit öncesi `lint-staged` ve `docs:check` kendiliğinden çalışır (Husky).
 
 ## API
 
-Ayrıntılı sözleşme: `my-website-docs/phases/phase-5a-public-api-auth.md` → "API sözleşmesi".
+Ayrıntılı sözleşme: `my-website-docs/phases/phase-5a-public-api-auth.md` (herkese açık uçlar, giriş) ve `phase-5b-admin-api.md` (admin uçları) → "API sözleşmesi".
 
 **Herkese açık** (yalnızca yayındaki ve iki dilde de çevirisi olan içerik; `locale` zorunlu):
 
@@ -79,14 +79,44 @@ curl -c jar -H "Content-Type: application/json" \
 curl -b jar localhost:4000/api/v1/auth/me
 ```
 
+**Admin içerik uçları** (`/api/v1/admin/...`; hepsi oturum ister, yoksa `401`; gövde en çok 1 MB, öteki uçlarda 100 KB):
+
+Her proje ve yazının iki kopyası vardır: **taslak** (admin'in düzenlediği, yarım olabilir) ve **yayın kopyası** (sitenin gösterdiği). Kaydetmek yalnızca taslağı değiştirir; site ancak **yayınla** ile değişir.
+
+| Uç                                                                | Ne yapar                                                                                                 |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `GET /admin/projects`                                             | Bütün projeler (taslaklar dahil), sırayla; durum ve iki başlık                                           |
+| `GET /admin/posts[?type=blog\|news][&status=…][&page][&pageSize]` | Bütün yazılar, son değişen önce; `status`: `draft`, `published`, `unpublished`; `pageSize` varsayılan 20 |
+| `POST /admin/{projects,posts}` `{ "content" }`                    | Yeni taslak, `201`; yarım olabilir                                                                       |
+| `GET /admin/{projects,posts}/:id`                                 | Taslak, içeriğiyle                                                                                       |
+| `PUT /admin/{projects,posts}/:id` `{ "version", "content" }`      | Taslağı kaydet; arada başkası kaydettiyse `409 EDIT_CONFLICT`                                            |
+| `POST /admin/{projects,posts}/:id/publish` `{ "version" }`        | Yayınla; eksik alan `400 VALIDATION_ERROR`, başka içeriğin adresi `409 SLUG_TAKEN`                       |
+| `POST /admin/{projects,posts}/:id/unpublish`                      | Siteden kaldır (satırlar ve ilk yayın tarihi durur); sitede değilse `409 NOT_PUBLISHED`                  |
+| `POST /admin/{projects,posts}/:id/discard`                        | Taslağı yayındaki hâline döndür; hiç yayınlanmadıysa `409 NEVER_PUBLISHED`                               |
+| `DELETE /admin/{projects,posts}/:id`                              | Taslağı ve yayın kopyasını sil, `204`                                                                    |
+| `PUT /admin/projects/order` `{ "ids" }`                           | Projelerin sırası (her proje tam bir kez), `204`; hemen sitede de geçerli                                |
+
+Taslağın durumu: `draft` (hiç yayınlanmadı), `published` (sitede), `unpublished` (kaldırıldı); `hasUnpublishedChanges` yayınlanmamış değişiklik olup olmadığını söyler.
+
+Deneme (yukarıdaki girişten sonra, `jar` çereziyle):
+
+```bash
+curl -b jar -H "Content-Type: application/json" -d @post.json localhost:4000/api/v1/admin/posts   # { "content": … } → id
+curl -b jar -X PUT -H "Content-Type: application/json" -d @post-v1.json localhost:4000/api/v1/admin/posts/<id>   # { "version": 1, "content": … }
+curl -b jar -H "Content-Type: application/json" -d '{"version":2}' localhost:4000/api/v1/admin/posts/<id>/publish
+curl "localhost:4000/api/v1/posts/<slug>?locale=tr"
+```
+
 Hata biçimi: `{ "error": { "code": "NOT_FOUND", "message": "..." } }`. Doğrulama hatalarında hatalı alanlar da listelenir: `"details": [{ "path": "locale", "message": "..." }]`.
 
 ## Klasör yapısı
 
 ```
 src/
-├─ modules/            # Özellik modülleri: health, projects, posts, users, auth + router.ts
-├─ shared/             # Hatalar, middleware (validate, requireAuth, rateLimit…), logger, locale
+├─ modules/            # Özellik modülleri: health, projects, posts, users, auth + router.ts, admin.router.ts
+│                      #   (*.admin.* ve *Drafts.repository.ts: admin uçları ve taslaklar)
+├─ shared/             # Hatalar, middleware (validate, rateLimit…), logger, locale, taslak durumu (drafts),
+│                      #   Tiptap gövde şeması (richText.schema), id, date
 ├─ cli/                # Komut satırı: admin:create, admin:password
 ├─ config/env.ts       # Ortam değişkenleri (açılışta doğrulanır)
 ├─ database/prisma.ts  # Tek Prisma istemcisi
