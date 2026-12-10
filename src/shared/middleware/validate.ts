@@ -24,7 +24,8 @@ declare global {
   }
 }
 
-function toDetails(issues: z.core.$ZodIssue[]): ErrorDetail[] {
+/** Zod issues as the API's error details: { path: "translations.en.title", message }. */
+export function toErrorDetails(issues: z.core.$ZodIssue[]): ErrorDetail[] {
   return issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }));
 }
 
@@ -45,7 +46,7 @@ export function validate(parts: RequestParts): RequestHandler {
 
       const result = schema.safeParse(request[name]);
       if (result.success) validated[name] = result.data;
-      else details.push(...toDetails(result.error.issues));
+      else details.push(...toErrorDetails(result.error.issues));
     }
 
     if (details.length > 0) throw new ValidationError("Invalid request", details);

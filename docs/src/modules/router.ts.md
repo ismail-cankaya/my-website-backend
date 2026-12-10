@@ -18,6 +18,12 @@ export function createApiRouter(): Router {
 
 Neden paylaşılan bir nesne değil de her çağrıda yeni yönlendirici üreten bir fonksiyon (**factory function**)? Bazı yönlendiricilerin içinde durum vardır: giriş ucunun hız sınırı sayacı gibi. Testler her dosyada yeni bir `createApp()` kurar; yönlendirici paylaşılsaydı bir testin başarısız giriş denemeleri başka bir testin sayacına eklenirdi.
 
+```ts
+apiRouter.use("/admin", createAdminRouter());
+apiRouter.use(express.json({ limit: PUBLIC_BODY_LIMIT }));
+```
+**Sıra önemli (Phase 5b):** Admin router'ı ilk sırada; kendi oturum kontrolünü ve 1 MB'lık gövde sınırını taşır. Ardından gelen `express.json` öteki bütün uçlara 100 KB sınırı koyar. Gövdesi zaten okunmuş bir isteği `express.json` ikinci kez okumaz; bu yüzden `/admin` altında eşleşmeyen bir istek aşağı düşse bile sorun çıkmaz.
+
 ## Kullanılan kavramlar
 - **Modular Monolith:** Tek uygulama, ama içi birbirinden ayrılmış özellik modüllerinden oluşur.
 - **API versioning:** `/api/v1` öneki; ileride uyumsuz bir değişiklik `/api/v2` olarak, eskisini bozmadan eklenebilir.
@@ -28,3 +34,4 @@ Neden paylaşılan bir nesne değil de her çağrıda yeni yönlendirici üreten
 - `src/modules/projects/projects.routes.ts`: `/api/v1/projects`
 - `src/modules/posts/posts.routes.ts`: `/api/v1/posts`
 - `src/modules/auth/auth.routes.ts`: `/api/v1/auth` (`createAuthRouter()`, kendi hız sınırı sayacıyla)
+- `src/modules/admin.router.ts`: `/api/v1/admin` (giriş ister, Phase 5b)

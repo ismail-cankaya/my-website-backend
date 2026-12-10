@@ -26,7 +26,7 @@ export function createRequestLogger(baseLogger: Logger) {
 }
 export const requestLogger = createRequestLogger(logger);
 ```
-`pinoHttp` bir middleware fonksiyonu üretir. Fabrika fonksiyonu sayesinde testler aynı middleware'i kendi logger'larıyla kurabilir (`requestLogger.test.ts`). `app.ts` onu zincirin **en başına** ekler: sonra gelen `cors` veya `express.json()` isteği erken bitirse bile (ör. bozuk JSON → `400`) istek log'a yazılır.
+`pinoHttp` bir middleware fonksiyonu üretir. Fabrika fonksiyonu sayesinde testler aynı middleware'i kendi logger'larıyla kurabilir (`requestLogger.test.ts`). `app.ts` onu zincirin **en başına** ekler: sonra gelen `cors` veya router'lardaki gövde okuyucu (`express.json()`) isteği erken bitirse bile (ör. bozuk JSON → `400`) istek log'a yazılır.
 
 ## Kullanılan kavramlar
 - **Middleware Pattern / Chain of Responsibility:** İstek bir dizi fonksiyondan sırayla geçer; her biri bir iş yapıp sıradakine verir.

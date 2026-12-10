@@ -1,4 +1,5 @@
 import type { PostType } from "../../generated/prisma/client.js";
+import { toIsoDate } from "../../shared/date.js";
 import type { Locale } from "../../shared/locale.js";
 import type { PostRecord, PostSummaryRecord } from "./posts.repository.js";
 import type { LocalizedPost, PostSummary, PostTypeName } from "./posts.types.js";
@@ -9,11 +10,6 @@ const POST_TYPES: Record<PostTypeName, PostType> = { blog: "BLOG", news: "NEWS" 
 
 export function toPostType(name: PostTypeName): PostType {
   return POST_TYPES[name];
-}
-
-/** "2026-12-04": the date part of the UTC time, as the frontend stores it. */
-export function toIsoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
 }
 
 type TranslationOf<Record extends PostSummaryRecord> = Record["translations"][number];

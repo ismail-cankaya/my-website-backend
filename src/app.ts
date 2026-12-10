@@ -16,12 +16,13 @@ export function createApp(): Express {
   const app = express();
 
   app.disable("x-powered-by");
-  // First, so every request is logged: also the ones cors or express.json() end early.
+  // First, so every request is logged: also the ones cors or a body parser end early.
   app.use(requestLogger);
   app.use(helmet());
   // An array (not a string) makes cors answer only a matching Origin.
   app.use(cors({ origin: [new URL(env.FRONTEND_URL).origin] }));
-  app.use(express.json({ limit: "100kb" }));
+  // JSON bodies are read in the routers (src/modules/router.ts): admin routes
+  // accept larger bodies than public ones.
   // Reads the Cookie header into request.cookies (the session cookie).
   app.use(cookieParser());
 

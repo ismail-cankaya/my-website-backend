@@ -17,6 +17,8 @@ export { NotFoundError } from "./NotFoundError.js";
 
 `ErrorDetail` bir tiptir; `export { AppError, type ErrorDetail }` satırındaki `type` sözcüğü, derlenmiş JavaScript'te bu adın aranmamasını söyler (tipler çalışma anında yoktur).
 
+Phase 5b'de `ConflictError` (409) eklendi.
+
 ## Kullanılan kavramlar
 - **Barrel file:** Bir klasörün dışa açtığı her şeyi toplayan giriş dosyası.
 - **ESM (ECMAScript Modules):** `import`/`export` ile çalışan standart modül sistemi (`package.json` → `"type": "module"`).
