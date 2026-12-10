@@ -26,3 +26,4 @@ Neden paylaşılan bir nesne değil de her çağrıda yeni yönlendirici üreten
 - `src/app.ts`: bu yönlendiriciyi `/api/v1`'e bağlar
 - `src/modules/health/health.routes.ts`: `/api/v1/health`
 - `src/modules/projects/projects.routes.ts`: `/api/v1/projects`
+- `src/modules/posts/posts.routes.ts`: `/api/v1/posts`

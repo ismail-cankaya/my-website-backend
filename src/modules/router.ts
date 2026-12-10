@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { healthRouter } from "./health/health.routes.js";
+import { postsRouter } from "./posts/posts.routes.js";
 import { projectsRouter } from "./projects/projects.routes.js";
 
 /**
@@ -13,6 +14,7 @@ export function createApiRouter(): Router {
 
   apiRouter.use("/health", healthRouter);
   apiRouter.use("/projects", projectsRouter);
+  apiRouter.use("/posts", postsRouter);
 
   return apiRouter;
 }
