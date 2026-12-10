@@ -10,6 +10,8 @@ Birim testleri parçaları tek tek sınar; bu dosya hepsini birlikte sınar: HTT
 2. Üstüne API'nin **asla göstermemesi** gereken iki proje eklenir: bir taslak (`DRAFT`) ve yalnızca Türkçe çevirisi olan yayında bir proje.
 3. Her test Supertest ile istek gönderip yanıtı kontrol eder.
 
+Phase 5b'den beri her yayın satırının bir taslağı olmak zorunda. Bu iki proje doğrudan yayın tablolarına yazıldığı için içlerine boş bir taslak eklenir: `draft: { create: { content: {}, sortOrder: 0 } }`. Bu testler yalnızca herkese açık okuma uçlarını sınar, taslağın içeriği hiç okunmaz.
+
 ## Kod üzerinden açıklama
 ```ts
 expect(response.body.data.map((project) => project.order)).toEqual([1, 2, 3, 4]);

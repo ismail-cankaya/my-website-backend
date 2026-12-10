@@ -41,8 +41,26 @@ enum MetricFormat {
   multiplier
 }
 
+// The admin's working copy of a project (Phase 5b, Decision 2 → 1). Every
+// project has exactly one draft; the published copy (Project) shares its id.
+// `content` may be half written: its shape is checked in code (Zod), not here.
+model ProjectDraft {
+  id                    String   @id @default(uuid(7)) @db.Uuid
+  content               Json
+  version               Int      @default(1) // goes up on every save: two admins cannot overwrite each other
+  sortOrder             Int // applies at once, without publishing
+  hasUnpublishedChanges Boolean  @default(true)
+  updatedById           String?  @db.Uuid
+  updatedBy             User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  published             Project?
+}
+
+// The published copy: what the site shows. Written only by "publish".
 model Project {
-  id           String               @id @default(uuid(7)) @db.Uuid
+  id           String               @id @db.Uuid // the id of its draft
+  draft        ProjectDraft         @relation(fields: [id], references: [id], onDelete: Cascade)
   year         Int
   technologies String[]
   isFeatured   Boolean              @default(false)
@@ -100,9 +118,24 @@ model ProjectMetricTranslation {
   @@unique([metricId, locale])
 }
 
+// The admin's working copy of a post: the same idea as ProjectDraft, without an order.
+model PostDraft {
+  id                    String   @id @default(uuid(7)) @db.Uuid
+  content               Json
+  version               Int      @default(1)
+  hasUnpublishedChanges Boolean  @default(true)
+  updatedById           String?  @db.Uuid
+  updatedBy             User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  published             Post?
+}
+
 // Blog posts and news share one table (Single Table Inheritance): `type` tells them apart.
+// The published copy of a PostDraft, with the same id.
 model Post {
-  id           String            @id @default(uuid(7)) @db.Uuid
+  id           String            @id @db.Uuid // the id of its draft
+  draft        PostDraft         @relation(fields: [id], references: [id], onDelete: Cascade)
   type         PostType
   cover        MockVisual
   status       ContentStatus     @default(DRAFT)
@@ -133,11 +166,14 @@ model PostTranslation {
 // An admin who can sign in to the panel. Accounts are opened from the command
 // line (npm run admin:create); there is no sign-up page (Phase 5a, Decision 2).
 model User {
-  id           String   @id @default(uuid(7)) @db.Uuid
-  email        String   @unique // always lower case
-  name         String
-  passwordHash String // argon2id; the plain password is never stored
-  tokenVersion Int      @default(0) // goes up when the password changes: older sessions stop working
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String         @id @default(uuid(7)) @db.Uuid
+  email         String         @unique // always lower case
+  name          String
+  passwordHash  String // argon2id; the plain password is never stored
+  tokenVersion  Int            @default(0) // goes up when the password changes: older sessions stop working
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  // The drafts this admin saved last.
+  projectDrafts ProjectDraft[]
+  postDrafts    PostDraft[]
 }

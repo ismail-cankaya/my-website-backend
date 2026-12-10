@@ -75,6 +75,21 @@ describe("seedDatabase", () => {
     });
   });
 
+  it("gives every sample item a draft with the same id", async () => {
+    await seedDatabase(prisma);
+
+    const projects = await prisma.project.findMany({ include: { draft: true } });
+    const posts = await prisma.post.findMany({ include: { draft: true } });
+    const drafts = [...projects, ...posts].map((item) => item.draft);
+
+    expect(drafts).toHaveLength(10);
+    for (const draft of drafts) {
+      expect(draft).toMatchObject({ version: 1, hasUnpublishedChanges: false });
+    }
+    expect(projects.every((project) => project.draft.id === project.id)).toBe(true);
+    expect(projects.every((project) => project.draft.sortOrder === project.sortOrder)).toBe(true);
+  });
+
   it("stores the post body as Tiptap JSON", async () => {
     await seedDatabase(prisma);
 

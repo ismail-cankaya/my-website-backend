@@ -28,6 +28,8 @@ function translations(slugPrefix: string) {
 function createPost(slugPrefix: string, status: "DRAFT" | "PUBLISHED") {
   return prisma.post.create({
     data: {
+      // Only the published rows matter here; the draft is an empty stub.
+      draft: { create: { content: {} } },
       type: "BLOG",
       cover: "list",
       status,
@@ -51,6 +53,8 @@ beforeAll(async () => {
   // Published, but written in Turkish only: the API must not show it.
   await prisma.post.create({
     data: {
+      // Only the published rows matter here; the draft is an empty stub.
+      draft: { create: { content: {} } },
       type: "BLOG",
       cover: "list",
       status: "PUBLISHED",

@@ -6,6 +6,8 @@
 1. `beforeAll`: veritabanı boşaltılır, örnek içerik yazılır (4 blog, 2 haber). Üstüne aynı gün yayınlanmış iki blog yazısı, bir taslak ve yalnızca Türkçesi olan yayında bir yazı (`yarim-tr`) eklenir.
 2. Yayında 8 yazı vardır; taslak ve yarım çevirili yazı hiçbir yanıtta görünmemelidir. Yarım yazı dil değiştirmeyi bozacağı için gizlenir (Phase 5a kuralı; projelerde aynı test vardı, Phase 5b'de yazılara da eklendi).
 
+Bu yazılar doğrudan yayın tablosuna yazılır; Phase 5b'den beri her birine boş bir taslak eklenir (`draft: { create: { content: {} } }`), çünkü yayın satırı taslağı olmadan var olamaz.
+
 ## Kod üzerinden açıklama
 ```ts
 const pages = await Promise.all([1, 2, 3, 4, 5].map((page) => getPosts(`locale=tr&pageSize=2&page=${page}`)));

@@ -31,6 +31,8 @@ beforeAll(async () => {
   await seedDatabase(prisma);
   await prisma.project.create({
     data: {
+      // Only the published rows matter here; the draft is an empty stub.
+      draft: { create: { content: {}, sortOrder: 0 } },
       year: 2026,
       technologies: [],
       sortOrder: 0,
@@ -44,6 +46,8 @@ beforeAll(async () => {
   });
   await prisma.project.create({
     data: {
+      // Only the published rows matter here; the draft is an empty stub.
+      draft: { create: { content: {}, sortOrder: 0 } },
       year: 2026,
       technologies: [],
       sortOrder: 0,
