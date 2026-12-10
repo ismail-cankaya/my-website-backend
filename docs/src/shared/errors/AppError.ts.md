@@ -7,7 +7,7 @@ Bir servis "bu proje yok" demek istediğinde `res.status(404)` yazmaz; servis HT
 
 ## Nasıl çalışır? (adım adım)
 1. `AppError`, JavaScript'in yerleşik `Error` sınıfını genişletir (**inheritance**). Yığın izi (stack trace) gibi özellikler kendiliğinden gelir.
-2. Kurucu tek bir nesne alır: `{ code, message, status }`.
+2. Kurucu tek bir nesne alır: `{ code, message, status, details? }`. `details` isteğe bağlıdır; yalnızca hangi alanın neden hatalı olduğunu söylemesi gereken hatalar (`ValidationError`) doldurur.
 3. `code` ve `status` `readonly`'dir: hata oluşturulduktan sonra değiştirilemez.
 4. Özel hatalar (`NotFoundError`, `ValidationError`) bu sınıfı genişletip kendi kod ve durumunu sabitler.
 
@@ -21,13 +21,18 @@ Parametreler tek bir nesnede: `new AppError({ code: "X", message: "...", status:
 
 `super(message)` üst sınıfın (`Error`) kurucusunu çağırır. `new.target.name`, gerçekten oluşturulan sınıfın adıdır. `NotFoundError` oluşturulunca `"NotFoundError"` olur ve log'larda hangi hata olduğu görünür.
 
+```ts
+export type ErrorDetail = { path: string; message: string };
+```
+Hatalı bir alanın tarifi: `{ path: "locale", message: "Invalid option" }`. Admin formları (Phase 5b–6) bunu kullanarak hatayı doğru alanın altında gösterir.
+
 ## Kullanılan kavramlar
 - **Custom error class (özel hata sınıfı):** Hatanın türünü `instanceof` ile ayırt etmeyi sağlar.
 - **Centralized Error Handling:** Hatayı oluşturan yer ile yanıta çeviren yerin ayrılması.
 - **Inheritance (kalıtım):** Bir sınıfın başka bir sınıfın özelliklerini devralması.
 
 ## Bağlantılı dosyalar
-- `NotFoundError.ts`, `ValidationError.ts`: bu sınıfın özel hâlleri
+- `NotFoundError.ts`, `ValidationError.ts`, `UnauthorizedError.ts`, `TooManyRequestsError.ts`: bu sınıfın özel hâlleri
 - `src/shared/middleware/errorHandler.ts`: hatayı yanıta çevirir
 
 ## Dikkat

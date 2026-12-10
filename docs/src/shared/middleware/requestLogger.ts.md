@@ -21,9 +21,12 @@ function createRequestId(_request: IncomingMessage, response: ServerResponse): s
 **İstek kimliği (request id):** Aynı kimlik hem log satırında (`req.id`) hem yanıt başlığında durur. Frontend'de bir istek hata verdiğinde tarayıcının ağ sekmesindeki `X-Request-Id` değeriyle log'da tam o satır bulunur. Kimlik bilerek istemciden alınmaz, sunucuda üretilir; dışarıdan gelen bir değer log'ları karıştırmak için kullanılabilirdi.
 
 ```ts
-export const requestLogger = pinoHttp({ logger, genReqId: createRequestId });
+export function createRequestLogger(baseLogger: Logger) {
+  return pinoHttp({ logger: baseLogger, genReqId: createRequestId });
+}
+export const requestLogger = createRequestLogger(logger);
 ```
-`pinoHttp` bir middleware fonksiyonu üretir. `app.ts` onu zincirin **en başına** ekler: sonra gelen `cors` veya `express.json()` isteği erken bitirse bile (ör. bozuk JSON → `400`) istek log'a yazılır.
+`pinoHttp` bir middleware fonksiyonu üretir. Fabrika fonksiyonu sayesinde testler aynı middleware'i kendi logger'larıyla kurabilir (`requestLogger.test.ts`). `app.ts` onu zincirin **en başına** ekler: sonra gelen `cors` veya `express.json()` isteği erken bitirse bile (ör. bozuk JSON → `400`) istek log'a yazılır.
 
 ## Kullanılan kavramlar
 - **Middleware Pattern / Chain of Responsibility:** İstek bir dizi fonksiyondan sırayla geçer; her biri bir iş yapıp sıradakine verir.
@@ -33,6 +36,7 @@ export const requestLogger = pinoHttp({ logger, genReqId: createRequestId });
 ## Bağlantılı dosyalar
 - `src/shared/logger.ts`: kullanılan logger
 - `src/app.ts`: middleware'in zincirdeki yeri
+- `requestLogger.test.ts`: gizlemenin testi
 
 ## Dikkat
-- Log'a istek başlıkları da yazılır. Phase 5'te giriş eklenince `Authorization` başlığı log'dan gizlenmelidir (`redact` ayarı).
+- Log'a istek ve yanıt başlıkları da yazılır. `Cookie`, `Authorization` ve `Set-Cookie` değerleri logger'ın `redact` ayarıyla gizlenir (`src/shared/logger.ts`); oturum çerezi log'a düşmez.

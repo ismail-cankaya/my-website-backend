@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { parseEnv as parseDotenv } from "node:util";
+
 import { describe, expect, it } from "vitest";
 import { parseEnv } from "./env.js";
 
@@ -5,6 +8,7 @@ const validSource = {
   DATABASE_URL: "postgresql://user:secret@localhost:5434/my_website",
   FRONTEND_URL: "http://localhost:3000",
   PORT: "4000",
+  JWT_SECRET: "a-secret-of-at-least-thirty-two-characters",
 };
 
 describe("parseEnv", () => {
@@ -16,6 +20,18 @@ describe("parseEnv", () => {
     expect(env.NODE_ENV).toBe("development");
     expect(env.DATABASE_URL).toBe(validSource.DATABASE_URL);
     expect(env.FRONTEND_URL).toBe("http://localhost:3000");
+  });
+
+  it("does not start with the example file left unedited", () => {
+    const example = parseDotenv(
+      readFileSync(new URL("../../.env.example", import.meta.url), "utf8"),
+    );
+
+    expect(() => parseEnv(example)).toThrow(/JWT_SECRET/);
+  });
+
+  it("rejects a short JWT_SECRET", () => {
+    expect(() => parseEnv({ ...validSource, JWT_SECRET: "a".repeat(31) })).toThrow(/JWT_SECRET/);
   });
 
   it("rejects a missing DATABASE_URL", () => {

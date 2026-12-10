@@ -1,13 +1,19 @@
 # `src/shared/errors/ValidationError.ts`
 
-> **Özet:** "Gönderilen veri kurallara uymuyor" hatası. `400` durumu ve `"VALIDATION_ERROR"` koduyla yanıtlanır.
+> **Özet:** "Gönderilen veri kurallara uymuyor" hatası. `400` durumu ve `"VALIDATION_ERROR"` koduyla yanıtlanır; `details` hangi alanların neden hatalı olduğunu listeler.
 
 ## Ne işe yarar?
-Phase 5'te istek gövdesi ve sorgu parametreleri Zod ile doğrulanacak; kurala uymayan istekte bu hata fırlatılır. Bu phase'de henüz kullanan yok, sınıf hazır bekliyor (`architecture.md`'deki hata listesinin parçası).
+İstek parametreleri, sorgu ve gövde `validate` middleware'inde Zod ile doğrulanır; kurala uymayan istekte bu hata fırlatılır. Yanıt örneği:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Invalid request",
+  "details": [{ "path": "locale", "message": "Invalid option: expected one of \"tr\"|\"en\"" }] } }
+```
 
 ## Kod üzerinden açıklama
 ```ts
-super({ code: "VALIDATION_ERROR", message, status: 400 });
+constructor(message: string, details?: ErrorDetail[]) {
+  super({ code: "VALIDATION_ERROR", message, status: 400, details });
 ```
 `400 Bad Request`: sorun istekte, sunucuda değil. Aynı istek değiştirilmeden tekrar gönderilirse yine reddedilir.
 
@@ -16,4 +22,5 @@ super({ code: "VALIDATION_ERROR", message, status: 400 });
 - **HTTP 4xx / 5xx:** 4xx istemcinin hatası, 5xx sunucunun hatası.
 
 ## Bağlantılı dosyalar
-- `AppError.ts`: üst sınıf
+- `AppError.ts`: üst sınıf ve `ErrorDetail` tipi
+- `src/shared/middleware/validate.ts`: bu hatayı fırlatan yer

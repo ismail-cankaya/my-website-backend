@@ -10,7 +10,7 @@ Bir modülün hangi adreslere yanıt verdiği tek bakışta bu dosyada görünü
 export const healthRouter = Router();
 healthRouter.get("/", showHealth);
 ```
-Adres göreli yazılır (`/`). Modülün nereye bağlanacağına `src/modules/router.ts` karar verir: `apiRouter.use("/health", healthRouter)`. Böylece modül kendi tam adresini bilmez; taşınması kolaydır.
+Adres göreli yazılır (`/`). Modülün nereye bağlanacağına `src/modules/router.ts` karar verir: `createApiRouter()` içinde `apiRouter.use("/health", healthRouter)`. Böylece modül kendi tam adresini bilmez; taşınması kolaydır.
 
 ## Kullanılan kavramlar
 - **Routing:** Gelen isteği yöntem (`GET`) ve adrese göre doğru fonksiyona yönlendirmek.

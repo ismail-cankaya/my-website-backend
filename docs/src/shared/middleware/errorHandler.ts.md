@@ -10,6 +10,7 @@ Bir route, servis ya da Express'in kendisi hata fırlattığında istek buraya g
 | `AppError` (ör. `NotFoundError`) | Kendi durumu ve kodu: `404 NOT_FOUND` |
 | `express.json()`'ın gövde hataları | Bozuk JSON → `400 INVALID_JSON`, 100 kb'tan büyük → `413 PAYLOAD_TOO_LARGE` |
 | İsteğin neden olduğu diğer hatalar (`status` 4xx + `expose: true`) | Desteklenmeyen karakter kümesi veya sıkıştırma → `415 UNSUPPORTED_MEDIA_TYPE`, diğerleri → kendi 4xx durumu + `BAD_REQUEST` |
+| Çözülemeyen adres (`/projects/%ZZ`): router'ın `URIError`'ı | `400 BAD_REQUEST` |
 | Geri kalan her şey | `500 INTERNAL_ERROR`, mesaj hep aynı: `"Internal server error"` |
 
 ## Nasıl çalışır? (adım adım)
@@ -41,6 +42,16 @@ if (typeof error.status !== "number" || error.expose !== true) return undefined;
 if (error.status < 400 || error.status > 499) return undefined;
 ```
 Express ve middleware'leri (`http-errors` paketi) isteğin yol açtığı hatalara bir `status` (ör. `415`) ve `expose: true` ("bu hata istemciye gösterilebilir") ekler. Bunları tek tek saymak yerine bu işarete bakılır: yarın başka bir middleware'in 4xx hatası da kendiliğinden doğru yanıtlanır. Bu kontrol olmasaydı, `charset=latin1` gibi istemcinin hatası `500` olarak döner, log'a "sunucu hatası" diye yazılır ve izleme araçları yanlış alarm verirdi. Mesaj yine bizimdir (genel ve İngilizce); kütüphanenin mesajı yanıta konmaz.
+
+```ts
+error: details ? { code, message, details } : { code, message },
+```
+`details` yalnızca hatada varsa yanıta eklenir. `NotFoundError` yanıtında `details` anahtarı hiç bulunmaz (boş dizi ya da `undefined` değil).
+
+```ts
+if (error instanceof URIError) return malformedAddress;
+```
+Adresteki `%` işaretinden sonra iki onaltılık rakam gelir (`%C3%A7` = `ç`). `%ZZ` gibi bozuk bir dizi çözülemez; Express'in router'ı `status: 400` taşıyan bir `URIError` fırlatır ama `expose` işaretini koymaz, bu yüzden yukarıdaki genel kurala uymaz. Ayrıca yakalanmasaydı herkesin yazabileceği bir adres `500` ve log'da "Unhandled error" üretirdi (Phase 5a son gözden geçirmesinde bulundu).
 
 **Bilgi sızıntısını önleme:** Bir veritabanı hatası tablo adlarını, bir kütüphane hatası dosya yollarını içerebilir. Bunlar saldırgana sistemin içini gösterir. Ayrıntı log'a gider (geliştirici görür), yanıta yalnızca genel mesaj gider (ziyaretçi görür).
 

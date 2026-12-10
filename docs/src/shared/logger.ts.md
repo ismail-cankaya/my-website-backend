@@ -13,8 +13,15 @@ Log toplama araçları bu alanlarla filtreleyebilir ("yalnızca `level` 50 olanl
 
 ## Kod üzerinden açıklama
 ```ts
-export const logger = pino({ level: env.LOG_LEVEL });
+const REDACTED_PATHS = ["req.headers.cookie", "req.headers.authorization", 'res.headers["set-cookie"]'];
 ```
+**Redaction (gizleme):** Bu yollardaki değerler log satırı yazılmadan önce `"[redacted]"` ile değiştirilir. Oturum çerezi bir log dosyasına düşseydi, log'u okuyabilen biri o çerezle admin olarak giriş yapabilirdi. `res.headers["set-cookie"]` köşeli parantezle yazılır, çünkü adında `-` var.
+
+```ts
+export function createLogger({ level, destination }: LoggerOptions): Logger
+export const logger = createLogger({ level: env.LOG_LEVEL });
+```
+Uygulama tek bir `logger` kullanır. `createLogger` ayrıca dışa açıktır: testler log'u ekran yerine okuyabilecekleri bir akışa (`destination`) yazan bir logger kurar ve gizlemenin çalıştığını kontrol eder.
 Seviyeler önem sırasıyla: `fatal` > `error` > `warn` > `info` > `debug`. `info` seçiliyse `debug` satırları yazılmaz. `silent` her şeyi kapatır; testlerde çıktı temiz kalır.
 
 Kullanım: `logger.info({ port }, "API listening")`. İlk parametre ek alanlar, ikincisi mesaj.
@@ -23,6 +30,8 @@ Kullanım: `logger.info({ port }, "API listening")`. İlk parametre ek alanlar, 
 - **Structured logging (yapılandırılmış loglama):** Log'ları metin yerine alanları olan kayıtlar olarak yazmak.
 - **Log levels:** Ortama göre ne kadar ayrıntı yazılacağını seçmek.
 - **Singleton:** Uygulamada tek bir `logger` nesnesi; her dosya aynısını içe aktarır.
+- **Factory function (üretici fonksiyon):** `createLogger` ayarlara göre yeni bir logger üretir; uygulama ve testler aynı ayarları paylaşır.
+- **Redaction:** Gizli bilgiyi log'a yazmadan önce maskelemek.
 
 ## Bağlantılı dosyalar
 - `src/shared/middleware/requestLogger.ts`: her isteği bu logger ile yazar

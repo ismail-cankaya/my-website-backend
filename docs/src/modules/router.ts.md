@@ -1,15 +1,22 @@
 # `src/modules/router.ts`
 
-> **Özet:** Bütün özellik modüllerinin route'larının toplandığı ana yönlendirici. `app.ts` onu `/api/v1` adresi altında sunar.
+> **Özet:** Bütün özellik modüllerinin route'larını toplayan ana yönlendiriciyi üreten fonksiyon. `app.ts` onu `/api/v1` adresi altında sunar.
 
 ## Ne işe yarar?
-Her modül (`health`, Phase 5'te `projects`, `posts`…) kendi route dosyasını yazar ve buraya tek satırla eklenir. Örnek: `apiRouter.use("/health", healthRouter);`. `app.ts` modülleri tek tek tanımak zorunda kalmaz; yeni modül eklemek yalnızca bu dosyaya dokunur.
+Her modül (`health`, `projects`…) kendi route dosyasını yazar ve buraya tek satırla eklenir. Örnek: `apiRouter.use("/projects", projectsRouter);`. `app.ts` modülleri tek tek tanımak zorunda kalmaz; yeni modül eklemek yalnızca bu dosyaya dokunur.
 
 ## Kod üzerinden açıklama
 ```ts
-export const apiRouter = Router();
+export function createApiRouter(): Router {
+  const apiRouter = Router();
+  apiRouter.use("/health", healthRouter);
+  apiRouter.use("/projects", projectsRouter);
+  return apiRouter;
+}
 ```
-`Router()`, Express'in küçük bir "alt uygulaması"dır: kendi route'ları ve middleware'leri olabilir. `app.use("/api/v1", apiRouter)` ile bağlanınca içindeki `/health` route'u dışarıdan `/api/v1/health` olarak görünür.
+`Router()`, Express'in küçük bir "alt uygulaması"dır: kendi route'ları ve middleware'leri olabilir. `app.use("/api/v1", createApiRouter())` ile bağlanınca içindeki `/health` route'u dışarıdan `/api/v1/health` olarak görünür.
+
+Neden paylaşılan bir nesne değil de her çağrıda yeni yönlendirici üreten bir fonksiyon (**factory function**)? Bazı yönlendiricilerin içinde durum vardır: giriş ucunun hız sınırı sayacı gibi. Testler her dosyada yeni bir `createApp()` kurar; yönlendirici paylaşılsaydı bir testin başarısız giriş denemeleri başka bir testin sayacına eklenirdi.
 
 ## Kullanılan kavramlar
 - **Modular Monolith:** Tek uygulama, ama içi birbirinden ayrılmış özellik modüllerinden oluşur.
@@ -17,4 +24,7 @@ export const apiRouter = Router();
 
 ## Bağlantılı dosyalar
 - `src/app.ts`: bu yönlendiriciyi `/api/v1`'e bağlar
-- `src/modules/health/health.routes.ts`: ilk eklenen modül (`/api/v1/health`)
+- `src/modules/health/health.routes.ts`: `/api/v1/health`
+- `src/modules/projects/projects.routes.ts`: `/api/v1/projects`
+- `src/modules/posts/posts.routes.ts`: `/api/v1/posts`
+- `src/modules/auth/auth.routes.ts`: `/api/v1/auth` (`createAuthRouter()`, kendi hız sınırı sayacıyla)

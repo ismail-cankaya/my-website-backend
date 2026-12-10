@@ -6,6 +6,8 @@ const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   FRONTEND_URL: z.url({ protocol: /^https?$/ }),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "silent"]).default("info"),
+  // Signs admin session tokens. Short secrets can be guessed, so 32 characters at least.
+  JWT_SECRET: z.string().min(32),
 });
 
 export type Env = z.infer<typeof envSchema>;

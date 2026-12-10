@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-explicit-any": "error",
       // The API logs through pino (src/shared/logger.ts), not the console.
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      // A parameter named "_something" is unused on purpose (it is required by
+      // a signature, or only carries a type).
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
   // Turns off formatting rules that would fight with Prettier. Must stay last.

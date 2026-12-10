@@ -1,7 +1,14 @@
+/** Which input was wrong and why: { path: "locale", message: "Invalid option" }. */
+export type ErrorDetail = {
+  path: string;
+  message: string;
+};
+
 type AppErrorOptions = {
   code: string;
   message: string;
   status: number;
+  details?: ErrorDetail[];
 };
 
 /**
@@ -11,11 +18,13 @@ type AppErrorOptions = {
 export class AppError extends Error {
   readonly code: string;
   readonly status: number;
+  readonly details?: ErrorDetail[];
 
-  constructor({ code, message, status }: AppErrorOptions) {
+  constructor({ code, message, status, details }: AppErrorOptions) {
     super(message);
     this.name = new.target.name;
     this.code = code;
     this.status = status;
+    this.details = details;
   }
 }

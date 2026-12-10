@@ -5,5 +5,5 @@ import { prisma } from "../../src/database/prisma.js";
  * Project and Post (translations, metrics), so each test starts from zero.
  */
 export async function resetDatabase(): Promise<void> {
-  await prisma.$executeRaw`TRUNCATE TABLE "Project", "Post" CASCADE`;
+  await prisma.$executeRaw`TRUNCATE TABLE "Project", "Post", "User" CASCADE`;
 }

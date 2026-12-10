@@ -7,9 +7,10 @@ Bir testin bıraktığı kayıt bir sonrakini etkilememeli. Örneğin "aynı slu
 
 ## Kod üzerinden açıklama
 ```ts
-await prisma.$executeRaw`TRUNCATE TABLE "Project", "Post" CASCADE`;
+await prisma.$executeRaw`TRUNCATE TABLE "Project", "Post", "User" CASCADE`;
 ```
 - `TRUNCATE` tabloyu satır satır silmek yerine tek seferde boşaltır; `DELETE`'ten çok daha hızlıdır.
+- `User` (admin hesapları) da boşaltılır: giriş testleri her seferinde kendi hesabını açar.
 - `CASCADE`, bu tablolara yabancı anahtarla bağlı tabloları da boşaltır: çeviriler, rakamlar, rakam çevirileri. Yeni bir alt tablo eklense bile liste güncellemeye gerek kalmaz.
 - Tablo adları çift tırnaklı: Prisma tabloları `Project` gibi büyük harfle oluşturur ve PostgreSQL tırnaksız adları küçük harfe çevirir.
 - `$executeRaw` bir **tagged template**'tir. İçine `${...}` ile değer konsaydı Prisma onu güvenli bir parametreye çevirirdi; burada değişken yok, komut sabittir.

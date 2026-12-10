@@ -27,6 +27,11 @@ FRONTEND_URL: z.url({ protocol: /^https?$/ }),
 Zorunlu alanlar: varsayılan yok. Yalnızca "adres gibi görünmesi" yetmez, **şeması** (`://`'den önceki kısım) da kontrol edilir: `FRONTEND_URL` `http` ya da `https`, `DATABASE_URL` `postgres` ya da `postgresql` ile başlamalı. Neden? `localhost:3000` yazıldığında (başta `http://` unutulmuş) tarayıcı standardı bunu `localhost` adlı bir şema sanır ve geçerli bir adres sayar. Kontrol olmasaydı uygulama açılır, ama CORS frontend'i sessizce engellerdi. Hata açılışta yakalanmalı, ilk istekte değil.
 
 ```ts
+JWT_SECRET: z.string().min(32),
+```
+Admin oturum belirteçlerini imzalayan gizli anahtar (Phase 5a). Bu anahtarı bilen herkes istediği admin adına geçerli bir belirteç üretebilir; bu yüzden rastgele ve uzun olmalı. 32 karakterden kısa bir değerde uygulama açılmaz. `.env.example`'da bu alan bilerek boştur: kopyalanıp düzenlenmezse uygulama açılmaz. Üretmek için: `node -e "console.log(crypto.randomBytes(48).toString('base64url'))"`.
+
+```ts
 export type Env = z.infer<typeof envSchema>;
 ```
 Tip elle yazılmaz, şemadan çıkarılır (**type inference**). Şemaya alan eklenince tip kendiliğinden güncellenir; ikisi birbirinden kopamaz.

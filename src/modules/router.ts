@@ -1,7 +1,22 @@
 import { Router } from "express";
+
+import { createAuthRouter } from "./auth/auth.routes.js";
 import { healthRouter } from "./health/health.routes.js";
+import { postsRouter } from "./posts/posts.routes.js";
+import { projectsRouter } from "./projects/projects.routes.js";
 
-// Every feature module mounts its routes here; app.ts serves them under /api/v1.
-export const apiRouter = Router();
+/**
+ * Every feature module mounts its routes here; app.ts serves them under /api/v1.
+ * A function, not a shared object: each app gets its own routers, so state
+ * inside a router (the login rate limit) is never shared between two apps.
+ */
+export function createApiRouter(): Router {
+  const apiRouter = Router();
 
-apiRouter.use("/health", healthRouter);
+  apiRouter.use("/health", healthRouter);
+  apiRouter.use("/projects", projectsRouter);
+  apiRouter.use("/posts", postsRouter);
+  apiRouter.use("/auth", createAuthRouter());
+
+  return apiRouter;
+}
