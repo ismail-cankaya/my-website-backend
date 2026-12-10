@@ -4,7 +4,7 @@
 
 ## Ne işe yarar?
 `projects.mapper.ts` ile aynı görevdir (bkz. onun rehberi). Ek olarak:
-- `POST_TYPE_NAMES` / `POST_TYPES`: veritabanı ile frontend arasındaki tür adları **tek bir yerde**. Service, sorgudaki `type=news`'i `toPostType` ile `NEWS`'e çevirir.
+- `POST_TYPE_NAMES` / `POST_TYPES`: veritabanı ile frontend arasındaki tür adları **tek bir yerde**. Service, sorgudaki `type=news`'i `toPostType` ile `NEWS`'e çevirir; `toPostTypeName` ters yöndür (`NEWS` → `"news"`, Phase 5b'de yayın satırlarından taslak üretirken).
 - Tarih biçimi (`Date` → `"2026-12-04"`) `src/shared/date.ts`'teki `toIsoDate` ile yapılır (Phase 5b'de oraya taşındı; admin taslak durumu da kullanıyor).
 
 ## Kod üzerinden açıklama

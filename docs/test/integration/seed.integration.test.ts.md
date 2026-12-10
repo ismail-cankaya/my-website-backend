@@ -10,6 +10,7 @@
 | İki kez çalışabilir | Seed iki kez üst üste → sayılar yine 4 / 6 / 8 / 12 |
 | Her içeriğin taslağı var (Phase 5b) | 10 taslak; hepsi `version: 1`, `hasUnpublishedChanges: false`; proje taslağının `id`'si ve `sortOrder`'ı yayın kopyasınınkiyle aynı |
 | Proje taslağı yayın kopyasıyla aynı (Phase 5b) | Her taslak `projectDraftContentSchema`'dan geçer ve `toProjectDraftContent(yayın satırları)` ile birebir eşit |
+| Yazı taslağı yayın kopyasıyla aynı (Phase 5b) | 6 yazı; her taslak `postDraftContentSchema`'dan geçer, `toPostDraftContent(yayın satırları)` ile eşit ve yayın şemasından da geçer (sitede oldukları için) |
 | Gövde Tiptap JSON'u | "monolitten-servislere-gecis" gövdesinin `type`'ı `"doc"` ve ilk bloğu var |
 
 ## Kod üzerinden açıklama

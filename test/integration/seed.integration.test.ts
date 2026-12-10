@@ -1,6 +1,11 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { seedDatabase } from "../../prisma/seed-data/seedDatabase.js";
 import { prisma } from "../../src/database/prisma.js";
+import { toPostDraftContent } from "../../src/modules/posts/posts.draft.mapper.js";
+import {
+  postDraftContentSchema,
+  postPublishSchema,
+} from "../../src/modules/posts/posts.draft.schema.js";
 import { toProjectDraftContent } from "../../src/modules/projects/projects.draft.mapper.js";
 import { projectDraftContentSchema } from "../../src/modules/projects/projects.draft.schema.js";
 import { projectInclude } from "../../src/modules/projects/projects.repository.js";
@@ -104,6 +109,22 @@ describe("seedDatabase", () => {
     for (const { draft, ...published } of projects) {
       const content = projectDraftContentSchema.parse(draft.content);
       expect(content).toEqual(toProjectDraftContent(published));
+    }
+  });
+
+  it("every post draft passes both schemas and matches its published copy", async () => {
+    await seedDatabase(prisma);
+
+    const posts = await prisma.post.findMany({
+      include: { translations: true, draft: true },
+    });
+
+    expect(posts).toHaveLength(6);
+    for (const { draft, ...published } of posts) {
+      const content = postDraftContentSchema.parse(draft.content);
+      expect(content).toEqual(toPostDraftContent(published));
+      // The sample posts are on the site, so they must also pass the publish check.
+      expect(postPublishSchema.safeParse(content).success).toBe(true);
     }
   });
 

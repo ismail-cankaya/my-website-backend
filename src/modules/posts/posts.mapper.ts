@@ -12,6 +12,10 @@ export function toPostType(name: PostTypeName): PostType {
   return POST_TYPES[name];
 }
 
+export function toPostTypeName(type: PostType): PostTypeName {
+  return POST_TYPE_NAMES[type];
+}
+
 type TranslationOf<Record extends PostSummaryRecord> = Record["translations"][number];
 
 // The repository only returns posts written in every language with a date, so
