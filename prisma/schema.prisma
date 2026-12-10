@@ -1,0 +1,131 @@
+// The database model of the site. Rules: my-website-docs/architecture.md → "Veri modeli ilkeleri".
+// Language-dependent fields live in *Translation tables (Translation Table Pattern).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Locale {
+  tr
+  en
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum PostType {
+  BLOG
+  NEWS
+}
+
+// Placeholder pictures until real images arrive in Phase 6.
+enum MockVisual {
+  dashboard
+  list
+  grid
+  code
+  chart
+}
+
+enum MetricFormat {
+  number
+  percent
+  multiplier
+}
+
+model Project {
+  id           String               @id @default(uuid(7)) @db.Uuid
+  year         Int
+  technologies String[]
+  isFeatured   Boolean              @default(false)
+  sortOrder    Int
+  visual       MockVisual
+  status       ContentStatus        @default(DRAFT)
+  publishedAt  DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  translations ProjectTranslation[]
+  metrics      ProjectMetric[]
+}
+
+model ProjectTranslation {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  projectId String  @db.Uuid
+  locale    Locale
+  slug      String
+  title     String
+  category  String
+  headline  String
+  summary   String
+  platform  String
+  role      String
+  problem   String
+  solution  String
+  result    String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, locale]) // one translation per language
+  @@unique([locale, slug]) // an address belongs to one project in a language
+}
+
+// Decision 1 → A: the number is stored once; only its label is translated.
+model ProjectMetric {
+  id           String                     @id @default(uuid(7)) @db.Uuid
+  projectId    String                     @db.Uuid
+  position     Int
+  value        Float
+  format       MetricFormat               @default(number)
+  decimals     Int?
+  project      Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  translations ProjectMetricTranslation[]
+
+  @@unique([projectId, position]) // a project shows its metrics in a fixed order
+}
+
+model ProjectMetricTranslation {
+  id       String        @id @default(uuid(7)) @db.Uuid
+  metricId String        @db.Uuid
+  locale   Locale
+  label    String
+  metric   ProjectMetric @relation(fields: [metricId], references: [id], onDelete: Cascade)
+
+  @@unique([metricId, locale])
+}
+
+// Blog posts and news share one table (Single Table Inheritance): `type` tells them apart.
+model Post {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  type         PostType
+  cover        MockVisual
+  status       ContentStatus     @default(DRAFT)
+  publishedAt  DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  translations PostTranslation[]
+
+  @@index([status, publishedAt]) // "published posts, newest first"
+}
+
+model PostTranslation {
+  id      String   @id @default(uuid(7)) @db.Uuid
+  postId  String   @db.Uuid
+  locale  Locale
+  slug    String
+  title   String
+  excerpt String
+  author  String
+  tags    String[]
+  body    Json // Tiptap document (Phase 3b, Decision 1)
+  post    Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, locale])
+  @@unique([locale, slug]) // blog and news share one address space
+}

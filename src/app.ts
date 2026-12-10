@@ -1,0 +1,31 @@
+import cors from "cors";
+import express, { type Express } from "express";
+import helmet from "helmet";
+import { env } from "./config/env.js";
+import { apiRouter } from "./modules/router.js";
+import { errorHandler } from "./shared/middleware/errorHandler.js";
+import { notFoundHandler } from "./shared/middleware/notFoundHandler.js";
+import { requestLogger } from "./shared/middleware/requestLogger.js";
+
+/**
+ * Builds the Express app without opening a port, so tests can call it directly.
+ * The order of the middleware is the order a request passes through them.
+ */
+export function createApp(): Express {
+  const app = express();
+
+  app.disable("x-powered-by");
+  // First, so every request is logged: also the ones cors or express.json() end early.
+  app.use(requestLogger);
+  app.use(helmet());
+  // An array (not a string) makes cors answer only a matching Origin.
+  app.use(cors({ origin: [new URL(env.FRONTEND_URL).origin] }));
+  app.use(express.json({ limit: "100kb" }));
+
+  app.use("/api/v1", apiRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
