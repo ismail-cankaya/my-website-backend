@@ -1,4 +1,5 @@
 import { jwtVerify, SignJWT } from "jose";
+import { z } from "zod";
 
 import { env } from "../../config/env.js";
 
@@ -10,6 +11,9 @@ const ISSUER = "my-website-backend";
 const AUDIENCE = "my-website-admin";
 
 const secretKey = new TextEncoder().encode(env.JWT_SECRET);
+
+// User ids are UUIDs; a token naming anything else is not one of ours.
+const userIdSchema = z.uuid();
 
 export type SessionClaims = {
   userId: string;
@@ -41,8 +45,9 @@ export async function verifySessionToken(token: string): Promise<SessionClaims |
       audience: AUDIENCE,
     });
 
-    if (typeof payload.sub !== "string" || typeof payload.ver !== "number") return null;
-    return { userId: payload.sub, tokenVersion: payload.ver };
+    const userId = userIdSchema.safeParse(payload.sub);
+    if (!userId.success || typeof payload.ver !== "number") return null;
+    return { userId: userId.data, tokenVersion: payload.ver };
   } catch {
     return null;
   }

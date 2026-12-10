@@ -23,7 +23,7 @@ Kod serbest metin değil, iki seçenekten biridir (**union type**). Yanlış yaz
 
 ## Bağlantılı dosyalar
 - `AppError.ts`: üst sınıf
-- `src/modules/auth/auth.service.ts`, `src/shared/middleware/requireAuth.ts`: fırlatan yerler (Phase 5a)
+- `src/modules/auth/auth.service.ts`, `src/modules/auth/requireAuth.ts`: fırlatan yerler (Phase 5a)
 
 ## Dikkat
 - Yanlış e-posta ile yanlış şifre **aynı** kodu ve mesajı alır. Ayrı mesaj ("böyle bir hesap yok"), dışarıdan hangi e-postaların kayıtlı olduğunu öğrenmeyi sağlar (**user enumeration**).

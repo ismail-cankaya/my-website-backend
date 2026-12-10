@@ -27,4 +27,4 @@ Neden sabit bir yönlendirici değil de fonksiyon? Hız sınırı bellekte bir s
 
 ## Bağlantılı dosyalar
 - `src/modules/router.ts`: `/auth` altına bağlar
-- `src/shared/middleware/rateLimit.ts`, `requireAuth.ts`, `validate.ts`
+- `requireAuth.ts` (aynı klasör), `src/shared/middleware/rateLimit.ts`, `validate.ts`

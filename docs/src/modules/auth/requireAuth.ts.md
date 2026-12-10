@@ -1,4 +1,4 @@
-# `src/shared/middleware/requireAuth.ts`
+# `src/modules/auth/requireAuth.ts`
 
 > **Özet:** Bir uca yalnızca geçerli oturum çereziyle girilmesine izin veren middleware. Geçerli oturum yoksa `401 UNAUTHENTICATED`; varsa admin `res.locals.user`'a konur.
 

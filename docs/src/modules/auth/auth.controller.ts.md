@@ -34,4 +34,4 @@ response.json({ data: { user: getAuthenticatedUser(response) } });
 
 ## Bağlantılı dosyalar
 - `auth.routes.ts`, `auth.service.ts`, `sessionCookie.ts`
-- `src/shared/middleware/requireAuth.ts`
+- `src/modules/auth/requireAuth.ts`

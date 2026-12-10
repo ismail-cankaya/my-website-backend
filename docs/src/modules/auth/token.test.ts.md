@@ -1,6 +1,6 @@
 # `src/modules/auth/token.test.ts`
 
-> **Özet:** Oturum belirtecinin testleri: geçerli belirteç geri okunuyor mu; süresi dolmuş, başka anahtarla imzalanmış, imzasız ve bozuk belirteçler reddediliyor mu.
+> **Özet:** Oturum belirtecinin testleri: geçerli belirteç geri okunuyor mu; süresi dolmuş, başka anahtarla imzalanmış, imzasız, bozuk ve kimliği (`sub`) UUID olmayan belirteçler reddediliyor mu.
 
 ## Kod üzerinden açıklama
 ```ts
@@ -15,6 +15,12 @@ const header = toBase64Url({ alg: "none", typ: "JWT" });
 await expect(verifySessionToken(`${header}.${payload}.`)).resolves.toBeNull();
 ```
 `alg: none` saldırısının elle kurulmuş hâli: içerik doğru, ama imza yok. Reddedilmelidir.
+
+```ts
+const key = new TextEncoder().encode(process.env.JWT_SECRET);
+… .setSubject("admin") … .sign(key);
+```
+Doğru anahtarla imzalanmış, ama `sub`'ı UUID olmayan bir belirteç (Phase 5b). Test, uygulamanın kendi anahtarını (`.env.test`'teki `JWT_SECRET`) kullanır; böylece reddin nedeni imza değil, kimliğin biçimidir.
 
 ## Kullanılan kavramlar
 - **Fake timers**, **negative testing (olumsuz test):** Sistemin yanlış girdiyi reddettiğini göstermek.

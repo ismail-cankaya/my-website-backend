@@ -9,6 +9,8 @@ import { createUser, findUserByEmail, findUserById, updatePassword } from "./use
 import type { NewAdmin, PublicUser, UserSession } from "./users.types.js";
 
 export const MIN_PASSWORD_LENGTH = 12;
+// The same upper limit as sign-in: a longer password could never be used to sign in.
+export const MAX_PASSWORD_LENGTH = 1024;
 
 const emailSchema = z.email();
 
@@ -31,10 +33,15 @@ function assertValidEmail(email: string): void {
   }
 }
 
-function assertLongEnough(password: string): void {
+function assertPasswordLength(password: string): void {
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new ValidationError(`The password needs at least ${MIN_PASSWORD_LENGTH} characters`, [
       { path: "password", message: `At least ${MIN_PASSWORD_LENGTH} characters` },
+    ]);
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    throw new ValidationError(`The password can have at most ${MAX_PASSWORD_LENGTH} characters`, [
+      { path: "password", message: `At most ${MAX_PASSWORD_LENGTH} characters` },
     ]);
   }
 }
@@ -42,7 +49,7 @@ function assertLongEnough(password: string): void {
 export async function createAdmin({ email, name, password }: NewAdmin): Promise<PublicUser> {
   const normalizedEmail = normalizeEmail(email);
   assertValidEmail(normalizedEmail);
-  assertLongEnough(password);
+  assertPasswordLength(password);
 
   // The unique index on email is the final guard; this check gives a clear message.
   if (await findUserByEmail(normalizedEmail)) {
@@ -59,7 +66,7 @@ export async function createAdmin({ email, name, password }: NewAdmin): Promise<
 }
 
 export async function changePassword(input: { email: string; password: string }): Promise<void> {
-  assertLongEnough(input.password);
+  assertPasswordLength(input.password);
 
   const user = await findUserByEmail(normalizeEmail(input.email));
   if (!user) throw new NotFoundError("User not found");

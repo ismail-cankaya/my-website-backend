@@ -5,7 +5,7 @@
 ## Ne işe yarar?
 | Fonksiyon | Kim kullanır | Ne yapar |
 |---|---|---|
-| `createAdmin` | `npm run admin:create` | E-postayı küçük harfe çevirir, biçimini ve şifre uzunluğunu (en az 12) denetler, aynı e-posta varsa `409 EMAIL_TAKEN`, yoksa özetleyip kaydeder |
+| `createAdmin` | `npm run admin:create` | E-postayı küçük harfe çevirir, biçimini ve şifre uzunluğunu (en az 12, en çok 1024) denetler, aynı e-posta varsa `409 EMAIL_TAKEN`, yoksa özetleyip kaydeder |
 | `changePassword` | `npm run admin:password` | Şifreyi değiştirir; `tokenVersion` artar, eski oturumlar düşer |
 | `verifyCredentials` | giriş (`auth.service.ts`) | E-posta + şifre doğruysa `UserSession`, değilse `null` |
 | `findSession` | her oturumlu istek | Kimliği verilen kullanıcı hâlâ var mı, sürümü ne |

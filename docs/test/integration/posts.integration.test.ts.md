@@ -1,10 +1,10 @@
 # `test/integration/posts.integration.test.ts`
 
-> **Özet:** Yazılar uçlarının gerçek test veritabanıyla testleri: sıralama, tür süzgeci, sayfalama, aynı günlü yazıların sırası, hatalı sayfa parametreleri, slug ile tek yazı, taslağın gizlenmesi.
+> **Özet:** Yazılar uçlarının gerçek test veritabanıyla testleri: sıralama, tür süzgeci, sayfalama, aynı günlü yazıların sırası, hatalı sayfa parametreleri, slug ile tek yazı, taslağın ve yarım çevirili yazının gizlenmesi.
 
 ## Nasıl çalışır? (adım adım)
-1. `beforeAll`: veritabanı boşaltılır, örnek içerik yazılır (4 blog, 2 haber). Üstüne aynı gün yayınlanmış iki blog yazısı ve bir taslak eklenir.
-2. Yayında 8 yazı vardır; taslak hiçbir yanıtta görünmemelidir.
+1. `beforeAll`: veritabanı boşaltılır, örnek içerik yazılır (4 blog, 2 haber). Üstüne aynı gün yayınlanmış iki blog yazısı, bir taslak ve yalnızca Türkçesi olan yayında bir yazı (`yarim-tr`) eklenir.
+2. Yayında 8 yazı vardır; taslak ve yarım çevirili yazı hiçbir yanıtta görünmemelidir. Yarım yazı dil değiştirmeyi bozacağı için gizlenir (Phase 5a kuralı; projelerde aynı test vardı, Phase 5b'de yazılara da eklendi).
 
 ## Kod üzerinden açıklama
 ```ts

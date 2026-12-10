@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import { createLoginRateLimit } from "../../shared/middleware/rateLimit.js";
-import { requireAuth } from "../../shared/middleware/requireAuth.js";
+import { requireAuth } from "./requireAuth.js";
 import { validate } from "../../shared/middleware/validate.js";
 import { showMe, signIn, signOut } from "./auth.controller.js";
 import { loginBodySchema } from "./auth.schema.js";

@@ -36,7 +36,7 @@ return typeof value === "string" ? value : undefined;
 
 ## Bağlantılı dosyalar
 - `auth.controller.ts`: girişte yazar, çıkışta siler
-- `src/shared/middleware/requireAuth.ts`: okur
+- `src/modules/auth/requireAuth.ts`: okur
 - `token.ts`: `SESSION_TTL_SECONDS`
 
 ## Dikkat

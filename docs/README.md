@@ -17,7 +17,7 @@ Rehberin yolu, kod dosyasının yolunun aynısıdır; sonuna `.md` eklenir:
 2. **Hatalar ve doğrulama:** `src/shared/errors/AppError.ts` → `src/shared/middleware/errorHandler.ts` → `notFoundHandler.ts` → `validate.ts`
 3. **Bir modülün katmanları:** `src/modules/router.ts` → `health/health.routes.ts` → `health.controller.ts` → `health.service.ts` → `health.repository.ts`
 4. **Okuma uçları:** `src/modules/projects/projects.routes.ts` → `projects.controller.ts` → `projects.service.ts` → `projects.repository.ts` → `projects.mapper.ts`; ardından `posts/` (sayfalama)
-5. **Admin girişi:** `src/modules/users/password.ts` → `users.service.ts` → `src/cli/create-admin.ts` → `src/modules/auth/token.ts` → `sessionCookie.ts` → `auth.service.ts` → `src/shared/middleware/requireAuth.ts` → `rateLimit.ts`
+5. **Admin girişi:** `src/modules/users/password.ts` → `users.service.ts` → `src/cli/create-admin.ts` → `src/modules/auth/token.ts` → `sessionCookie.ts` → `auth.service.ts` → `src/modules/auth/requireAuth.ts` → `src/shared/middleware/rateLimit.ts`
 6. **Veritabanı:** `compose.yaml` → `prisma.config.ts` → `prisma/schema.prisma` → `src/database/prisma.ts`
 7. **Örnek içerik:** `prisma/seed.ts` → `prisma/seed-data/seedDatabase.ts` → `projects.ts`
 8. **Testler:** `src/app.test.ts` → `src/modules/health/health.service.test.ts` → `vitest.integration.config.mts` → `test/integration/schema.integration.test.ts` → `test/integration/auth.integration.test.ts`
