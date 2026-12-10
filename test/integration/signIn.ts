@@ -27,3 +27,6 @@ export async function signIn(app: Express, name = "Admin"): Promise<SignedIn> {
 
   return { agent, user };
 }
+
+// The signed-in client the admin tests send their requests with.
+export type Agent = Awaited<ReturnType<typeof signIn>>["agent"];

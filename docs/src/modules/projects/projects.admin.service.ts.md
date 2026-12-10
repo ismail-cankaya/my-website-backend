@@ -36,9 +36,10 @@ Sıra bilinçli:
 5. Yazma, tek transaction'da (repository).
 
 ```ts
-details.push({ path: `translations.${locale}.slug`, message: `Used by another project (${owner.locale})` });
+const owners = await findSlugOwners({ slugs: [tr.slug, en.slug], exceptId: id });
+const clashes = toSlugClashes({ tr: tr.slug, en: en.slug }, owners, "project");
 ```
-Hata, **bu** projenin hangi alanının sorunlu olduğunu gösterir (panel o alanı kırmızı yapar) ve öteki projenin o slug'ı hangi dilde kullandığını söyler. Bir proje kendi iki dilinde aynı slug'ı kullanabilir (`crm` / `crm`); `exceptId` projenin kendisini aramadan çıkarır.
+Veritabanından bu slug'ları kullanan **başka** projelerin çevirileri gelir (`exceptId` projenin kendisini aramadan çıkarır), hata ayrıntısı yazılarla ortak `toSlugClashes` ile kurulur (`src/shared/drafts.ts`). Hata, bu projenin sorunlu alanını gösterir ve öteki projenin o slug'ı hangi dilde kullandığını söyler.
 
 ### Öteki işler
 | Fonksiyon | Kural |

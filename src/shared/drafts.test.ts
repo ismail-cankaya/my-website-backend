@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toDraftState, type DraftStateRecord } from "./drafts.js";
+import { toDraftState, toSlugClashes, type DraftStateRecord } from "./drafts.js";
 
 const UPDATED_AT = new Date("2026-12-10T19:40:00.000Z");
 
@@ -42,5 +42,26 @@ describe("toDraftState", () => {
     );
 
     expect(state.status).toBe("unpublished");
+  });
+});
+
+describe("toSlugClashes", () => {
+  it("points at this item's field and names the other item's language", () => {
+    const slugs = { tr: "ortak", en: "own" };
+    const owners = [{ slug: "ortak", locale: "en" as const }];
+
+    expect(toSlugClashes(slugs, owners, "post")).toEqual([
+      { path: "translations.tr.slug", message: "Used by another post (en)" },
+    ]);
+  });
+
+  it("reports both fields when one slug is used in both languages", () => {
+    const slugs = { tr: "crm", en: "crm" };
+    const owners = [{ slug: "crm", locale: "tr" as const }];
+
+    expect(toSlugClashes(slugs, owners, "project").map((clash) => clash.path)).toEqual([
+      "translations.tr.slug",
+      "translations.en.slug",
+    ]);
   });
 });

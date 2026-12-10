@@ -1,6 +1,6 @@
 # `src/shared/drafts.test.ts`
 
-> **Özet:** `toDraftState`'in testleri: yayın kopyası yoksa `draft`, `PUBLISHED` ise `published` (tarihiyle), `DRAFT` ise `unpublished`.
+> **Özet:** `toDraftState`'in testleri (yayın kopyası yoksa `draft`, `PUBLISHED` ise `published` tarihiyle, `DRAFT` ise `unpublished`) ve `toSlugClashes`'in testleri (hata bu içeriğin alanını gösterir ve öteki içeriğin dilini söyler; bir slug iki dilde kullanılıyorsa iki alan da işaretlenir).
 
 ## Kod üzerinden açıklama
 ```ts

@@ -1,6 +1,6 @@
 import { prisma } from "../../database/prisma.js";
 import type { Prisma, PostType } from "../../generated/prisma/client.js";
-import { LOCALES } from "../../shared/locale.js";
+import { LOCALES, type Locale } from "../../shared/locale.js";
 
 // Lists leave the body out: it is the heaviest column and lists never show it.
 const summaryInclude = { translations: { omit: { body: true } } } satisfies Prisma.PostInclude;
@@ -47,5 +47,25 @@ export async function findPublishedPostBySlug(slug: string): Promise<PostRecord 
     where: { ...publishedWhere, translations: { some: { slug } } },
     include: postInclude,
     orderBy: { id: "asc" },
+  });
+}
+
+/** A post's published rows, whatever its status (admin side). */
+export async function findPostRecord(id: string): Promise<PostRecord | null> {
+  return prisma.post.findUnique({ where: { id }, include: postInclude });
+}
+
+/**
+ * The translations of *other* posts that use any of `slugs`, in any language.
+ * Blog and news share one address space: /blog/x and /news/x are both found
+ * by the same slug, so a news post cannot take a blog post's slug.
+ */
+export async function findPostSlugOwners(input: {
+  slugs: string[];
+  exceptId: string;
+}): Promise<Array<{ slug: string; locale: Locale }>> {
+  return prisma.postTranslation.findMany({
+    where: { slug: { in: input.slugs }, postId: { not: input.exceptId } },
+    select: { slug: true, locale: true },
   });
 }

@@ -1,10 +1,5 @@
-import {
-  ConflictError,
-  NotFoundError,
-  ValidationError,
-  type ErrorDetail,
-} from "../../shared/errors/index.js";
-import { LOCALES } from "../../shared/locale.js";
+import { toSlugClashes } from "../../shared/drafts.js";
+import { ConflictError, NotFoundError, ValidationError } from "../../shared/errors/index.js";
 import { toErrorDetails } from "../../shared/middleware/validate.js";
 import {
   createProjectDraft,
@@ -87,27 +82,13 @@ function parsePublishable(content: ProjectDraftContent): PublishableProject {
   return result.data;
 }
 
-/**
- * A slug may be used by one project only, in any language. For every clash,
- * the detail points at the field in *this* project and names the language the
- * other project uses it in.
- */
+// A slug may be used by one project only, in any language (toSlugClashes).
 async function assertSlugsAreFree(id: string, project: PublishableProject): Promise<void> {
-  const slugs = LOCALES.map((locale) => project.translations[locale].slug);
-  const owners = await findSlugOwners({ slugs, exceptId: id });
+  const { tr, en } = project.translations;
+  const owners = await findSlugOwners({ slugs: [tr.slug, en.slug], exceptId: id });
 
-  const details: ErrorDetail[] = [];
-  for (const locale of LOCALES) {
-    for (const owner of owners) {
-      if (owner.slug !== project.translations[locale].slug) continue;
-      details.push({
-        path: `translations.${locale}.slug`,
-        message: `Used by another project (${owner.locale})`,
-      });
-    }
-  }
-
-  if (details.length > 0) throw new ConflictError("SLUG_TAKEN", "The address is taken", details);
+  const clashes = toSlugClashes({ tr: tr.slug, en: en.slug }, owners, "project");
+  if (clashes.length > 0) throw new ConflictError("SLUG_TAKEN", "The address is taken", clashes);
 }
 
 /**

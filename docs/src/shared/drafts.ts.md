@@ -29,9 +29,19 @@ export const publishBodySchema = z.object({ version: z.number().int().min(1) });
 ```
 Yayınlarken admin baktığı sürümü yollar. Arada başkası kaydettiyse sürüm değişmiştir ve yayın reddedilir (`409 EDIT_CONFLICT`): admin görmediği bir içeriği yayınlamaz (**optimistic locking**).
 
+```ts
+export function toSlugClashes(slugs, owners, noun): ErrorDetail[]
+```
+Yayınlamadan önce slug çakışmalarını hata ayrıntısına çevirir; projeler ve yazılar aynı kuralı paylaşır. Bir slug **tek bir içeriğe** aittir, dili ne olursa olsun: site dil değiştirirken içeriği öteki dilin slug'ından da bulur. Her çakışma için:
+- `path`: **bu** içeriğin sorunlu alanı (`translations.tr.slug`); panel o alanı kırmızı yapar.
+- `message`: öteki içeriğin o slug'ı hangi dilde kullandığı (`Used by another post (en)`).
+
+Bir içerik kendi iki dilinde aynı slug'ı kullanabilir (`crm` / `crm`): `owners` yalnızca **başka** içeriklerin çevirileridir. `flatMap` her dil için bulduğu çakışma listelerini tek listede birleştirir.
+
 ## Kullanılan kavramlar
-- **DTO**, **structural typing**, **optimistic locking**.
+- **DTO**, **structural typing**, **optimistic locking**, **DRY** (iki modülün ortak kuralı tek yerde).
 
 ## Bağlantılı dosyalar
 - `src/shared/date.ts`: `toIsoDate`
 - `src/modules/projects/projects.draft.mapper.ts`, `src/modules/posts/posts.draft.mapper.ts`: kullananlar (Phase 5b)
+- `src/modules/projects/projects.admin.service.ts`, `src/modules/posts/posts.admin.service.ts`: `toSlugClashes`
