@@ -8,7 +8,7 @@ Route'lar bu şemaları `validate(...)` middleware'ine verir. Kurala uymayan ist
 | Şema | Uç | Kural |
 |---|---|---|
 | `listProjectsQuerySchema` | `GET /projects` | `locale` zorunlu (`tr`/`en`), `featured` isteğe bağlı (`true`/`false`) |
-| `projectParamsSchema` | `GET /projects/:slug` | `slug` 1–200 karakter |
+| `projectParamsSchema` | `GET /projects/:slug` | `slug`: `slugSchema` (1–200 karakter, kontrol karakteri yok) |
 | `projectQuerySchema` | `GET /projects/:slug` | `locale` zorunlu |
 
 ## Kod üzerinden açıklama
@@ -18,9 +18,9 @@ featured: z.enum(["true", "false"]).transform((value) => value === "true").optio
 Adresteki her değer metindir. `z.coerce.boolean()` kullanılmaz: JavaScript'te boş olmayan her metin "doğru" sayılır, yani `"false"` bile `true` olurdu. Bunun yerine yalnızca iki metin kabul edilir ve açıkça çevrilir; `featured=yes` gibi bir değer 400 alır.
 
 ```ts
-slug: z.string().min(1).max(200),
+slug: slugSchema,
 ```
-Üst sınır, anlamsız derecede uzun bir adresin veritabanına sorgu olarak gitmesini engeller.
+Slug kuralı `src/shared/slug.ts`'ten gelir; `posts` modülü de aynısını kullanır. Üst sınır çok uzun adresleri, kontrol karakteri yasağı da PostgreSQL'in reddedeceği NUL karakterini (`%00`) veritabanına gitmeden durdurur.
 
 ## Kullanılan kavramlar
 - **Validation at the Boundary:** İstek sisteme girerken bir kez denetlenir.

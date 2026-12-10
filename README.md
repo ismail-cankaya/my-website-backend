@@ -11,7 +11,7 @@ Kurumsal sitenin API'si: Express 5, Prisma 7, PostgreSQL 18. Mimari kurallar: `m
 
 ```bash
 npm install
-cp .env.example .env            # değerleri gözden geçir; JWT_SECRET'ı mutlaka değiştir
+cp .env.example .env            # değerleri gözden geçir; JWT_SECRET boş, doldurulmadan açılmaz
 cp .env.test.example .env.test  # entegrasyon testleri için
 npm run db:up                   # PostgreSQL'i Docker'da açar (localhost:5434)
 npm run db:migrate              # tabloları oluşturur ve Prisma istemcisini üretir

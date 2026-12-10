@@ -9,7 +9,7 @@
 | `type` | isteğe bağlı, `blog`/`news` | `type=video` → 400 |
 | `page` | tam sayı, en az 1, varsayılan 1 | `page=0`, `page=-1`, `page=abc` → 400 |
 | `pageSize` | tam sayı, 1–50, varsayılan 12 | `pageSize=0`, `pageSize=2.5`, `pageSize=51` → 400 |
-| `slug` (adres) | 1–200 karakter | 201 karakter → 400 |
+| `slug` (adres) | `slugSchema`: 1–200 karakter, kontrol karakteri yok (`src/shared/slug.ts`) | 201 karakter, `a%00b` → 400 |
 
 ## Kod üzerinden açıklama
 ```ts

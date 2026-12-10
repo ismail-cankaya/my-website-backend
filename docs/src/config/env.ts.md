@@ -29,7 +29,7 @@ Zorunlu alanlar: varsayılan yok. Yalnızca "adres gibi görünmesi" yetmez, **�
 ```ts
 JWT_SECRET: z.string().min(32),
 ```
-Admin oturum belirteçlerini imzalayan gizli anahtar (Phase 5a). Bu anahtarı bilen herkes istediği admin adına geçerli bir belirteç üretebilir; bu yüzden rastgele ve uzun olmalı. 32 karakterden kısa bir değerde uygulama açılmaz. Üretmek için: `node -e "console.log(crypto.randomBytes(48).toString('base64url'))"`.
+Admin oturum belirteçlerini imzalayan gizli anahtar (Phase 5a). Bu anahtarı bilen herkes istediği admin adına geçerli bir belirteç üretebilir; bu yüzden rastgele ve uzun olmalı. 32 karakterden kısa bir değerde uygulama açılmaz. `.env.example`'da bu alan bilerek boştur: kopyalanıp düzenlenmezse uygulama açılmaz. Üretmek için: `node -e "console.log(crypto.randomBytes(48).toString('base64url'))"`.
 
 ```ts
 export type Env = z.infer<typeof envSchema>;

@@ -27,6 +27,11 @@ await request(app).get(`/api/v1/projects/${"a".repeat(201)}?locale=tr`); // 201 
 ```
 Türkçe karakterli bir adres yüzde kodlamasıyla gelir (`ç` → `%C3%A7`); Express onu çözer, bulunamazsa 404 döner (500 değil). Çok uzun bir slug ise doğrulamada 400 alır.
 
+```ts
+for (const slug of ["%ZZ", "%E0%A4%A", "a%00b"]) { … expect(response.status).toBe(400); }
+```
+Çözülemeyen yüzde dizileri (`errorHandler`'daki `URIError` kuralı) ve NUL karakteri (`slugSchema`) 400 almalı, asla 500 değil.
+
 ## Kullanılan kavramlar
 - **Integration test (entegrasyon testi):** Birden çok katmanı gerçek bağımlılıklarla birlikte sınamak.
 - **Test isolation:** Her dosya veritabanını kendi kurar; dosyalar sırayla çalışır (`fileParallelism: false`).

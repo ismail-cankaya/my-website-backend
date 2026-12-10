@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { localeSchema } from "../../shared/locale.js";
+import { slugSchema } from "../../shared/slug.js";
 
 export const MAX_PAGE_SIZE = 50;
 
@@ -15,7 +16,7 @@ export const listPostsQuerySchema = z.object({
 
 // GET /posts/:slug?locale=tr
 export const postParamsSchema = z.object({
-  slug: z.string().min(1).max(200),
+  slug: slugSchema,
 });
 
 export const postQuerySchema = z.object({

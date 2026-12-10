@@ -124,6 +124,14 @@ describe("GET /api/v1/posts/:slug", () => {
     expect(response.body.data.body.type).toBe("doc");
   });
 
+  it("answers a broken or control-character slug with 400, never 500", async () => {
+    for (const slug of ["%ZZ", "%E0%A4%A", "a%00b"]) {
+      const response = await request(app).get(`/api/v1/posts/${slug}?locale=tr`);
+
+      expect(response.status).toBe(400);
+    }
+  });
+
   it("hides drafts", async () => {
     const response = await request(app).get("/api/v1/posts/taslak-tr?locale=tr");
 

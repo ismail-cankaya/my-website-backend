@@ -49,11 +49,21 @@ function getClientError(error: unknown): AppError | undefined {
   });
 }
 
+// Express's router throws a URIError (status 400, but without `expose`) when
+// an address holds a broken percent sequence such as /projects/%ZZ.
+const malformedAddress = new AppError({
+  code: "BAD_REQUEST",
+  message: "The request address could not be decoded",
+  status: 400,
+});
+
 function toAppError(error: unknown): AppError {
   if (error instanceof AppError) return error;
 
   const bodyParserError = getBodyParserError(error);
   if (bodyParserError) return bodyParserError;
+
+  if (error instanceof URIError) return malformedAddress;
 
   const clientError = getClientError(error);
   if (clientError) return clientError;

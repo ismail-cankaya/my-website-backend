@@ -24,6 +24,8 @@ await request(app).get("/api/v1/posts/from-monolith-to-modules?locale=tr");
 ```
 İngilizce slug + Türkçe dil: yazı Türkçe döner, `slugs` iki adresi de verir; gövde (`body.type === "doc"`) tek yazı yanıtında bulunur.
 
+Bozuk slug'lar (`%ZZ`, `%E0%A4%A`, `a%00b`) 400 almalı, asla 500 değil: ilk ikisini `errorHandler`'ın `URIError` kuralı, sonuncusunu `slugSchema` yakalar.
+
 ## Kullanılan kavramlar
 - **Integration test**, **pagination**, **stable ordering**.
 

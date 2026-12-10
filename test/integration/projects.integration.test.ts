@@ -128,4 +128,12 @@ describe("GET /api/v1/projects/:slug", () => {
     expect(turkish.status).toBe(404);
     expect(overlong.status).toBe(400);
   });
+
+  it("answers a broken or control-character slug with 400, never 500", async () => {
+    for (const slug of ["%ZZ", "%E0%A4%A", "a%00b"]) {
+      const response = await request(app).get(`/api/v1/projects/${slug}?locale=tr`);
+
+      expect(response.status).toBe(400);
+    }
+  });
 });

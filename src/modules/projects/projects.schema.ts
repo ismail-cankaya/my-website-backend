@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { localeSchema } from "../../shared/locale.js";
+import { slugSchema } from "../../shared/slug.js";
 
 // GET /projects?locale=tr&featured=true
 export const listProjectsQuerySchema = z.object({
@@ -14,7 +15,7 @@ export const listProjectsQuerySchema = z.object({
 
 // GET /projects/:slug?locale=tr
 export const projectParamsSchema = z.object({
-  slug: z.string().min(1).max(200),
+  slug: slugSchema,
 });
 
 export const projectQuerySchema = z.object({
