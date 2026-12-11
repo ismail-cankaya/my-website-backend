@@ -30,24 +30,39 @@ PostgreSQL bilgisayarda 5432'de zaten kurulu olabileceği için Docker'daki veri
 
 ## Komutlar
 
-| Komut                                                    | Ne yapar                                                                       |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`                                            | Geliştirme sunucusu; dosya değişince yeniden başlar (`tsx watch`)              |
-| `npm run build`                                          | Prisma istemcisini üretir, TypeScript'i `dist/`'e derler                       |
-| `npm start`                                              | Derlenmiş sürümü çalıştırır (`node dist/server.js`)                            |
-| `npm test`                                               | Birim testleri (veritabanı gerekmez)                                           |
-| `npm run test:integration`                               | Entegrasyon testleri (`my_website_test` veritabanı, `npm run db:up` gerekir)   |
-| `npm run lint` / `typecheck` / `format` / `format:check` | Kod kalitesi                                                                   |
-| `npm run docs:check`                                     | Her kod dosyasının `docs/` altında rehberi var mı                              |
-| `npm run db:up`                                          | Docker'da PostgreSQL'i açar ve hazır olmasını bekler                           |
-| `npm run db:migrate`                                     | Şema değişikliğinden migration üretir, uygular, istemciyi üretir               |
-| `npm run db:generate`                                    | Yalnızca Prisma istemcisini üretir (`src/generated/prisma`)                    |
-| `npm run db:seed`                                        | Örnek içeriği yazar; tekrar çalıştırılabilir                                   |
-| `npm run db:reset`                                       | Veritabanını sıfırlar, migration'ları ve seed'i yeniden uygular                |
-| `npm run admin:create -- --email … --name "…"`           | Admin hesabı açar; şifre ekrana yazılmadan iki kez sorulur (en az 12 karakter) |
-| `npm run admin:password -- --email …`                    | Admin şifresini değiştirir; eski oturumlar hemen düşer                         |
+| Komut                                                    | Ne yapar                                                                                                         |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                            | Geliştirme sunucusu; dosya değişince yeniden başlar (`tsx watch`)                                                |
+| `npm run build`                                          | Prisma istemcisini üretir, TypeScript'i `dist/`'e derler                                                         |
+| `npm start`                                              | Derlenmiş sürümü çalıştırır (`node dist/server.js`)                                                              |
+| `npm test`                                               | Birim testleri (veritabanı gerekmez)                                                                             |
+| `npm run test:integration`                               | Entegrasyon testleri (`my_website_test` veritabanı, `npm run db:up` gerekir)                                     |
+| `npm run lint` / `typecheck` / `format` / `format:check` | Kod kalitesi                                                                                                     |
+| `npm run docs:check`                                     | Her kod dosyasının `docs/` altında rehberi var mı                                                                |
+| `npm run db:up`                                          | Docker'da PostgreSQL'i açar ve hazır olmasını bekler                                                             |
+| `npm run db:migrate`                                     | Şema değişikliğinden migration üretir, uygular, istemciyi üretir                                                 |
+| `npm run db:generate`                                    | Yalnızca Prisma istemcisini üretir (`src/generated/prisma`)                                                      |
+| `npm run db:seed`                                        | Örnek içeriği yazar; tekrar çalıştırılabilir                                                                     |
+| `npm run db:reset`                                       | Veritabanını sıfırlar, migration'ları ve seed'i yeniden uygular                                                  |
+| `npm run admin:create -- --email … --name "…"`           | Admin hesabı açar; şifre ekrana yazılmadan iki kez sorulur (en az 12 karakter)                                   |
+| `npm run admin:password -- --email …`                    | Admin şifresini değiştirir; eski oturumlar hemen düşer                                                           |
+| `npm run e2e:prepare`                                    | Panel uçtan uca testlerinin veritabanını (`my_website_e2e`) boşaltır, doldurur, test admin'ini açar (`.env.e2e`) |
+| `npm run e2e:serve`                                      | `e2e:prepare`, ardından API'yi `.env.e2e` ile açar (port 4100); frontend'in `npm run test:e2e:admin`'i kullanır  |
 
 Commit öncesi `lint-staged` ve `docs:check` kendiliğinden çalışır (Husky).
+
+## Panel uçtan uca testleri
+
+Frontend'in `npm run test:e2e:admin` komutu bu API'yi `npm run e2e:serve` ile kendisi açar. Bir kez hazırlık:
+
+```bash
+cp .env.e2e.example .env.e2e
+npm run db:up
+# Docker volume'u Phase 6'dan eskiyse (yeni volume'larda kendiliğinden oluşur):
+docker compose exec postgres createdb -U my_website my_website_e2e
+```
+
+`e2e:prepare` adı `_e2e` ile bitmeyen bir veritabanına dokunmaz: geliştirme verisi korunur.
 
 ## API
 
