@@ -28,6 +28,7 @@ Zorunlu alanlar: varsayılan yok. Yalnızca "adres gibi görünmesi" yetmez, **�
 
 ```ts
 JWT_SECRET: z.string().min(32),
+TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 ```
 Admin oturum belirteçlerini imzalayan gizli anahtar (Phase 5a). Bu anahtarı bilen herkes istediği admin adına geçerli bir belirteç üretebilir; bu yüzden rastgele ve uzun olmalı. 32 karakterden kısa bir değerde uygulama açılmaz. `.env.example`'da bu alan bilerek boştur: kopyalanıp düzenlenmezse uygulama açılmaz. Üretmek için: `node -e "console.log(crypto.randomBytes(48).toString('base64url'))"`.
 
@@ -60,3 +61,6 @@ Test edilebilirlik için iki parça var: `parseEnv` saf bir fonksiyondur, testle
 ## Dikkat
 - Yeni bir ayar eklerken üç yeri güncelle: `envSchema`, `.env.example`, bu rehber.
 - `env` dosya yüklenince hesaplanır. Bu yüzden testlerde `process.env`'i sonradan değiştirmek `env`'i değiştirmez; test için `parseEnv` çağrılır.
+
+## `TRUST_PROXY` (Phase 6)
+API'nin önünde kaç tane güvenilir vekil sunucu (proxy) olduğu. `0` (varsayılan): Express isteği bağlantının geldiği adresten tanır. `1`: önündeki tek vekilin yazdığı `X-Forwarded-For` başlığına güvenir; `request.ip` ve giriş denemesi sınırı gerçek ziyaretçinin adresini görür. `z.coerce.number()` ortam değişkenindeki `"1"` metnini sayıya çevirir; negatif sayı reddedilir. Neden gerekli: Phase 6 belirtimi → "Giriş denemesi sınırı".

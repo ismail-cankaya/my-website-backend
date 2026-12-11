@@ -19,3 +19,6 @@ function bodyOfSize(kilobytes: number) {
 
 ## Bağlantılı dosyalar
 - `src/modules/admin.router.ts`, `src/modules/router.ts`
+
+## Phase 6
+Yazma istekleri `Origin: TEST_ORIGIN` taşır. Taşımasaydı Origin kontrolü (`requireSameOrigin`) her şeyden önce çalıştığı için yanıt `403` olurdu ve bu testler gövde sınırını değil Origin kuralını ölçerdi.

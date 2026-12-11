@@ -1,5 +1,7 @@
 import express, { Router } from "express";
 
+import { env } from "../config/env.js";
+import { createRequireSameOrigin } from "../shared/middleware/requireSameOrigin.js";
 import { createAdminRouter } from "./admin.router.js";
 
 import { createAuthRouter } from "./auth/auth.routes.js";
@@ -17,6 +19,10 @@ const PUBLIC_BODY_LIMIT = "100kb";
  */
 export function createApiRouter(): Router {
   const apiRouter = Router();
+
+  // Before anything else: writes to admin and auth routes must come from the
+  // site itself (CSRF guard), checked before a session is read or a body parsed.
+  apiRouter.use(["/admin", "/auth"], createRequireSameOrigin(new URL(env.FRONTEND_URL).origin));
 
   // First, with its own session check and its own (larger) body limit.
   apiRouter.use("/admin", createAdminRouter());

@@ -44,3 +44,7 @@ Form biçimindeki (`application/x-www-form-urlencoded`) gövde kabul edilmez: AP
 ## Bağlantılı dosyalar
 - `src/modules/auth/`, `src/modules/auth/requireAuth.ts`, `rateLimit.ts`
 - `src/modules/users/users.service.ts`: hesap açma ve şifre değiştirme
+
+## Phase 6 değişiklikleri
+- Girişteki çerez beklentisi `Path=/` oldu (site ve API aynı adreste; `/admin` sayfaları da çerezi görmeli).
+- Giriş ve çıkış istekleri `Origin: TEST_ORIGIN` başlığıyla atılır (`signIn.ts`). Başlık olmasaydı API `403 FORBIDDEN_ORIGIN` verirdi; bu kural `sameOrigin.integration.test.ts`'te ayrıca sınanır.

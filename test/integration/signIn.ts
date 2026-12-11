@@ -6,6 +6,10 @@ import request from "supertest";
 import { createAdmin } from "../../src/modules/users/users.service.js";
 import type { PublicUser } from "../../src/modules/users/users.types.js";
 
+// The site's address, as in .env.test.example (FRONTEND_URL). Write requests
+// must carry it in the Origin header, like a browser on the site would.
+export const TEST_ORIGIN = "http://localhost:3000";
+
 type SignedIn = {
   // Keeps the session cookie between requests, like a browser.
   agent: ReturnType<typeof request.agent>;
@@ -21,7 +25,8 @@ export async function signIn(app: Express, name = "Admin"): Promise<SignedIn> {
   const password = "a-long-test-password";
   const user = await createAdmin({ email, name, password });
 
-  const agent = request.agent(app);
+  // Every request of this agent carries the Origin header.
+  const agent = request.agent(app).set("Origin", TEST_ORIGIN);
   const response = await agent.post("/api/v1/auth/login").send({ email, password });
   if (response.status !== 200) throw new Error(`Sign-in failed with ${response.status}`);
 

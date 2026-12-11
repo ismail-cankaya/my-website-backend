@@ -28,26 +28,45 @@ node -e "console.log(crypto.randomBytes(48).toString('base64url'))"
 
 PostgreSQL bilgisayarda 5432'de zaten kurulu olabileceği için Docker'daki veritabanı **5434** portundan açılır.
 
+`FRONTEND_URL` sitenin tam adresidir (`http://localhost:3000`): CORS ve Origin kuralı (aşağıda) yalnızca ona izin verir.
+
+`TRUST_PROXY` (varsayılan `0`): API'nin önünde kaç vekil sunucu (proxy) olduğunu söyler; giriş hız sınırı ziyaretçinin IP'sini `X-Forwarded-For`'dan bu sayıya göre okur. Yerelde `0`. Panel API'ye sitenin adresinden ulaşır (Next.js `rewrites`); Next.js bu başlığı eklemediği için o yoldan gelen bütün girişler tek IP sayılır. Canlıda (Phase 9) önündeki sunucu `/api/v1`'i doğrudan bu API'ye yönlendirmeli ve `X-Forwarded-For` eklemelidir.
+
 ## Komutlar
 
-| Komut                                                    | Ne yapar                                                                       |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`                                            | Geliştirme sunucusu; dosya değişince yeniden başlar (`tsx watch`)              |
-| `npm run build`                                          | Prisma istemcisini üretir, TypeScript'i `dist/`'e derler                       |
-| `npm start`                                              | Derlenmiş sürümü çalıştırır (`node dist/server.js`)                            |
-| `npm test`                                               | Birim testleri (veritabanı gerekmez)                                           |
-| `npm run test:integration`                               | Entegrasyon testleri (`my_website_test` veritabanı, `npm run db:up` gerekir)   |
-| `npm run lint` / `typecheck` / `format` / `format:check` | Kod kalitesi                                                                   |
-| `npm run docs:check`                                     | Her kod dosyasının `docs/` altında rehberi var mı                              |
-| `npm run db:up`                                          | Docker'da PostgreSQL'i açar ve hazır olmasını bekler                           |
-| `npm run db:migrate`                                     | Şema değişikliğinden migration üretir, uygular, istemciyi üretir               |
-| `npm run db:generate`                                    | Yalnızca Prisma istemcisini üretir (`src/generated/prisma`)                    |
-| `npm run db:seed`                                        | Örnek içeriği yazar; tekrar çalıştırılabilir                                   |
-| `npm run db:reset`                                       | Veritabanını sıfırlar, migration'ları ve seed'i yeniden uygular                |
-| `npm run admin:create -- --email … --name "…"`           | Admin hesabı açar; şifre ekrana yazılmadan iki kez sorulur (en az 12 karakter) |
-| `npm run admin:password -- --email …`                    | Admin şifresini değiştirir; eski oturumlar hemen düşer                         |
+| Komut                                                    | Ne yapar                                                                                                         |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                            | Geliştirme sunucusu; dosya değişince yeniden başlar (`tsx watch`)                                                |
+| `npm run build`                                          | Prisma istemcisini üretir, TypeScript'i `dist/`'e derler                                                         |
+| `npm start`                                              | Derlenmiş sürümü çalıştırır (`node dist/server.js`)                                                              |
+| `npm test`                                               | Birim testleri (veritabanı gerekmez)                                                                             |
+| `npm run test:integration`                               | Entegrasyon testleri (`my_website_test` veritabanı, `npm run db:up` gerekir)                                     |
+| `npm run lint` / `typecheck` / `format` / `format:check` | Kod kalitesi                                                                                                     |
+| `npm run docs:check`                                     | Her kod dosyasının `docs/` altında rehberi var mı                                                                |
+| `npm run db:up`                                          | Docker'da PostgreSQL'i açar ve hazır olmasını bekler                                                             |
+| `npm run db:migrate`                                     | Şema değişikliğinden migration üretir, uygular, istemciyi üretir                                                 |
+| `npm run db:generate`                                    | Yalnızca Prisma istemcisini üretir (`src/generated/prisma`)                                                      |
+| `npm run db:seed`                                        | Örnek içeriği yazar; tekrar çalıştırılabilir                                                                     |
+| `npm run db:reset`                                       | Veritabanını sıfırlar, migration'ları ve seed'i yeniden uygular                                                  |
+| `npm run admin:create -- --email … --name "…"`           | Admin hesabı açar; şifre ekrana yazılmadan iki kez sorulur (en az 12 karakter)                                   |
+| `npm run admin:password -- --email …`                    | Admin şifresini değiştirir; eski oturumlar hemen düşer                                                           |
+| `npm run e2e:prepare`                                    | Panel uçtan uca testlerinin veritabanını (`my_website_e2e`) boşaltır, doldurur, test admin'ini açar (`.env.e2e`) |
+| `npm run e2e:serve`                                      | `e2e:prepare`, ardından API'yi `.env.e2e` ile açar (port 4100); frontend'in `npm run test:e2e:admin`'i kullanır  |
 
 Commit öncesi `lint-staged` ve `docs:check` kendiliğinden çalışır (Husky).
+
+## Panel uçtan uca testleri
+
+Frontend'in `npm run test:e2e:admin` komutu bu API'yi `npm run e2e:serve` ile kendisi açar. Bir kez hazırlık:
+
+```bash
+cp .env.e2e.example .env.e2e
+npm run db:up
+# Docker volume'u Phase 6'dan eskiyse (yeni volume'larda kendiliğinden oluşur):
+docker compose exec postgres createdb -U my_website my_website_e2e
+```
+
+`e2e:prepare` adı `_e2e` ile bitmeyen bir veritabanına dokunmaz: geliştirme verisi korunur.
 
 ## API
 
@@ -71,10 +90,12 @@ Ayrıntılı sözleşme: `my-website-docs/phases/phase-5a-public-api-auth.md` (h
 | `POST /api/v1/auth/logout`                          | `204`, çerez silinir                                                                                                    |
 | `GET /api/v1/auth/me`                               | `200 { "data": { "user" } }`; oturum yoksa `401 UNAUTHENTICATED`                                                        |
 
+**Origin kuralı:** `/auth` ve `/admin` altındaki yazma istekleri (`POST`, `PUT`, `DELETE`) yalnızca sitenin kendi adresinden kabul edilir. İstekteki `Origin` başlığı `FRONTEND_URL`'in adresiyle birebir aynı değilse `403 FORBIDDEN_ORIGIN` döner (CSRF koruması; `GET` serbest). Tarayıcı bu başlığı kendisi koyar; `curl` ile denerken elle verin.
+
 Deneme:
 
 ```bash
-curl -c jar -H "Content-Type: application/json" \
+curl -c jar -H "Origin: http://localhost:3000" -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"…"}' localhost:4000/api/v1/auth/login
 curl -b jar localhost:4000/api/v1/auth/me
 ```
@@ -101,9 +122,10 @@ Taslağın durumu: `draft` (hiç yayınlanmadı), `published` (sitede), `unpubli
 Deneme (yukarıdaki girişten sonra, `jar` çereziyle):
 
 ```bash
-curl -b jar -H "Content-Type: application/json" -d @post.json localhost:4000/api/v1/admin/posts   # { "content": … } → id
-curl -b jar -X PUT -H "Content-Type: application/json" -d @post-v1.json localhost:4000/api/v1/admin/posts/<id>   # { "version": 1, "content": … }
-curl -b jar -H "Content-Type: application/json" -d '{"version":2}' localhost:4000/api/v1/admin/posts/<id>/publish
+O="Origin: http://localhost:3000"
+curl -b jar -H "$O" -H "Content-Type: application/json" -d @post.json localhost:4000/api/v1/admin/posts   # { "content": … } → id
+curl -b jar -H "$O" -X PUT -H "Content-Type: application/json" -d @post-v1.json localhost:4000/api/v1/admin/posts/<id>   # { "version": 1, "content": … }
+curl -b jar -H "$O" -H "Content-Type: application/json" -d '{"version":2}' localhost:4000/api/v1/admin/posts/<id>/publish
 curl "localhost:4000/api/v1/posts/<slug>?locale=tr"
 ```
 

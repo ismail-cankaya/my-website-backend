@@ -9,7 +9,7 @@ Belirteç tarayıcıda bir çerezde durur; tarayıcı onu her API isteğinde ken
 |---|---|---|
 | `httpOnly` | `true` | Sayfadaki JavaScript çerezi okuyamaz. Sayfaya kötü bir betik sızsa bile (**XSS**) oturumu çalamaz |
 | `sameSite` | `"strict"` | Başka bir siteden başlatılan isteklerde çerez gönderilmez. Kötü bir site ziyaretçinin tarayıcısıyla admin işlemi yaptıramaz (**CSRF**) |
-| `path` | `"/api/v1"` | Çerez yalnızca API adreslerine gider |
+| `path` | `"/"` | Site ve API aynı adreste (Phase 6); `/admin` sayfaları da çerezi görmeli: giriş kontrolü ve sunucuda çizilen sayfanın çerezi API'ye iletmesi için |
 | `maxAge` | 8 saat | Belirtecin ömrüyle aynı |
 | `secure` | canlıda `true` | Yalnızca HTTPS üzerinden gönderilir; yerelde HTTPS olmadığı için kapalı |
 
@@ -40,4 +40,4 @@ return typeof value === "string" ? value : undefined;
 - `token.ts`: `SESSION_TTL_SECONDS`
 
 ## Dikkat
-- Çerezler port ayırmaz: yerelde `localhost:3000` ve `localhost:4000` aynı çerez alanını paylaşır. `path` çerezin yalnızca API'ye gitmesini sağlar. Panelin API'ye nasıl bağlanacağı (CORS `credentials`) Phase 6'da kararlaştırılacak.
+- Çerezler port ayırmaz: yerelde `localhost:3000` ve `localhost:4000` aynı çerez alanını paylaşır. Phase 6'da panel API'ye sitenin kendi adresinden bağlandı (Next.js `rewrites`); bu yüzden `path` `/api/v1`'den `/`'e alındı. Tarayıcı `Path=/api/v1` bir çerezi `/admin` sayfa isteklerinde göndermezdi.

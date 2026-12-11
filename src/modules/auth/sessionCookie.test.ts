@@ -12,7 +12,7 @@ describe("getSessionCookieOptions", () => {
     expect(getSessionCookieOptions(false)).toEqual({
       httpOnly: true,
       sameSite: "strict",
-      path: "/api/v1",
+      path: "/",
       maxAge: 8 * 60 * 60 * 1000,
       secure: false,
     });

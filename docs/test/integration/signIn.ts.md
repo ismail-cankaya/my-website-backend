@@ -12,7 +12,7 @@ const email = `admin-${randomUUID()}@example.com`;
 Her çağrı yeni bir hesap açar. Aynı testte iki admin gerekebilir (ikisi aynı taslağı düzenlerken sürüm çakışması).
 
 ```ts
-const agent = request.agent(app);
+const agent = request.agent(app).set("Origin", TEST_ORIGIN);
 await agent.post("/api/v1/auth/login").send({ email, password });
 ```
 **Agent**, bir tarayıcı gibi davranır: girişte gelen `Set-Cookie`'yi saklar ve sonraki her isteğe `Cookie` olarak ekler.
@@ -28,3 +28,6 @@ Ajanın tipi, fonksiyonun dönüş tipinden türetilir (`ReturnType` → Promise
 ## Bağlantılı dosyalar
 - `src/modules/users/users.service.ts`: `createAdmin`
 - `test/integration/*.admin.integration.test.ts`, `*.publish.integration.test.ts`: kullananlar
+
+## `TEST_ORIGIN` (Phase 6)
+API, `/admin` ve `/auth` altındaki yazma isteklerini yalnızca `Origin` başlığı sitenin adresi olduğunda kabul eder (`requireSameOrigin`). `TEST_ORIGIN`, `.env.test.example`'daki `FRONTEND_URL` ile aynıdır. Ajana bir kez `.set("Origin", TEST_ORIGIN)` denince o ajanın **bütün** istekleri başlığı taşır; admin testleri tek tek değişmez. Ajansız istek atan testler (`auth`, `admin`) başlığı kendileri ekler.

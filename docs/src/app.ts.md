@@ -46,3 +46,9 @@ app.use(cors({ origin: [new URL(env.FRONTEND_URL).origin] }));
 ## Dikkat
 - Sıra önemli: `notFoundHandler` ve `errorHandler` her zaman en sonda kalmalı. Onlardan sonra eklenen route'a hiçbir istek ulaşmaz.
 - CORS yalnızca **tarayıcıları** durdurur. `curl` gibi araçlar başlığa bakmaz; gerçek erişim kontrolü Phase 5'teki giriş (JWT) ile gelir.
+
+## `trust proxy` (Phase 6)
+```ts
+if (env.TRUST_PROXY > 0) app.set("trust proxy", env.TRUST_PROXY);
+```
+API bir vekil sunucunun (ör. canlıdaki Caddy/nginx) arkasındaysa, bütün istekler o sunucunun adresinden geliyormuş gibi görünür. Bu ayar Express'e kaç vekile güveneceğini söyler; o zaman `request.ip` `X-Forwarded-For`'daki gerçek ziyaretçi adresi olur. Giriş denemesi sınırı IP başına saydığı için bu önemli. Yerelde `0`: ayar hiç yapılmaz.

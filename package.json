@@ -22,7 +22,9 @@
     "docs:check": "node scripts/check-docs.mjs",
     "prepare": "husky",
     "admin:create": "tsx --env-file-if-exists=.env src/cli/create-admin.ts",
-    "admin:password": "tsx --env-file-if-exists=.env src/cli/set-admin-password.ts"
+    "admin:password": "tsx --env-file-if-exists=.env src/cli/set-admin-password.ts",
+    "e2e:prepare": "tsx --env-file=.env.e2e test/e2e/prepareE2eDatabase.ts",
+    "e2e:serve": "npm run e2e:prepare && tsx --env-file=.env.e2e src/server.ts"
   },
   "engines": {
     "node": ">=24"
