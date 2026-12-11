@@ -16,6 +16,9 @@ export function createApp(): Express {
   const app = express();
 
   app.disable("x-powered-by");
+  // Behind a proxy, request.ip (and so the login rate limit) must be the
+  // visitor's address, not the proxy's.
+  if (env.TRUST_PROXY > 0) app.set("trust proxy", env.TRUST_PROXY);
   // First, so every request is logged: also the ones cors or a body parser end early.
   app.use(requestLogger);
   app.use(helmet());

@@ -6,6 +6,7 @@ import { createApp } from "../../src/app.js";
 import { prisma } from "../../src/database/prisma.js";
 import { changePassword, createAdmin } from "../../src/modules/users/users.service.js";
 import { resetDatabase } from "./resetDatabase.js";
+import { TEST_ORIGIN } from "./signIn.js";
 
 const EMAIL = "admin@example.com";
 const PASSWORD = "a long admin password";
@@ -15,7 +16,7 @@ const ME = "/api/v1/auth/me";
 type App = ReturnType<typeof createApp>;
 
 function signIn(app: App, body: object = { email: EMAIL, password: PASSWORD }) {
-  return request(app).post(LOGIN).send(body);
+  return request(app).post(LOGIN).set("Origin", TEST_ORIGIN).send(body);
 }
 
 // The session cookie as a browser would send it back: "session=…".
@@ -51,7 +52,7 @@ describe("POST /api/v1/auth/login", () => {
     expect(setCookie.startsWith("session=")).toBe(true);
     expect(setCookie).toContain("HttpOnly");
     expect(setCookie).toContain("SameSite=Strict");
-    expect(setCookie).toContain("Path=/api/v1");
+    expect(setCookie).toContain("Path=/;");
     expect(setCookie).toContain("Max-Age=28800");
     expect(setCookie).not.toContain("Secure");
   });
@@ -81,9 +82,10 @@ describe("POST /api/v1/auth/login", () => {
   it("answers a malformed body with 400 and details", async () => {
     const app = createApp();
     const wrongType = await signIn(app, { email: 1, password: PASSWORD });
-    const noBody = await request(app).post(LOGIN);
+    const noBody = await request(app).post(LOGIN).set("Origin", TEST_ORIGIN);
     const formBody = await request(app)
       .post(LOGIN)
+      .set("Origin", TEST_ORIGIN)
       .type("form")
       .send(`email=${EMAIL}&password=${PASSWORD}`);
 
@@ -171,8 +173,9 @@ describe("POST /api/v1/auth/logout", () => {
     const app = createApp();
     const cookie = getSessionCookie(await signIn(app));
 
-    const signedIn = await request(app).post("/api/v1/auth/logout").set("Cookie", cookie);
-    const signedOut = await request(app).post("/api/v1/auth/logout");
+    const logout = () => request(app).post("/api/v1/auth/logout").set("Origin", TEST_ORIGIN);
+    const signedIn = await logout().set("Cookie", cookie);
+    const signedOut = await logout();
 
     expect(signedIn.status).toBe(204);
     expect(signedIn.headers["set-cookie"]?.[0]).toMatch(/^session=;.*Expires=Thu, 01 Jan 1970/);

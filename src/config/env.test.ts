@@ -58,6 +58,14 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...validSource, PORT: "four thousand" })).toThrow(/PORT/);
   });
 
+  it("defaults TRUST_PROXY to 0", () => {
+    expect(parseEnv(validSource).TRUST_PROXY).toBe(0);
+  });
+
+  it("rejects a negative TRUST_PROXY", () => {
+    expect(() => parseEnv({ ...validSource, TRUST_PROXY: "-1" })).toThrow(/TRUST_PROXY/);
+  });
+
   it("lists every invalid field at once", () => {
     const source = { ...validSource, DATABASE_URL: undefined, FRONTEND_URL: undefined };
 

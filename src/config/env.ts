@@ -8,6 +8,9 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "silent"]).default("info"),
   // Signs admin session tokens. Short secrets can be guessed, so 32 characters at least.
   JWT_SECRET: z.string().min(32),
+  // How many proxy servers stand in front of the API and may be trusted to
+  // report the visitor's address (X-Forwarded-For). 0 locally (Phase 6).
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 export type Env = z.infer<typeof envSchema>;

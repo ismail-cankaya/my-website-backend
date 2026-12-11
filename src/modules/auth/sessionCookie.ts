@@ -8,14 +8,15 @@ export const SESSION_COOKIE = "session";
 /**
  * httpOnly: page scripts cannot read it (a script slipped into a page cannot steal it).
  * sameSite strict: the browser does not send it with requests started by other sites.
- * path /api/v1: it only travels to the API, not to every page of the site.
+ * path /: the site and the API share one address (Phase 6), and the /admin
+ *   pages must see the cookie too (to check sign-in and forward it to the API).
  * secure: HTTPS only; off locally, where there is no HTTPS.
  */
 export function getSessionCookieOptions(isProduction: boolean): CookieOptions {
   return {
     httpOnly: true,
     sameSite: "strict",
-    path: "/api/v1",
+    path: "/",
     maxAge: SESSION_TTL_SECONDS * 1000,
     secure: isProduction,
   };
