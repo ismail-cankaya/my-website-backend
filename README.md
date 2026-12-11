@@ -28,6 +28,10 @@ node -e "console.log(crypto.randomBytes(48).toString('base64url'))"
 
 PostgreSQL bilgisayarda 5432'de zaten kurulu olabileceği için Docker'daki veritabanı **5434** portundan açılır.
 
+`FRONTEND_URL` sitenin tam adresidir (`http://localhost:3000`): CORS ve Origin kuralı (aşağıda) yalnızca ona izin verir.
+
+`TRUST_PROXY` (varsayılan `0`): API'nin önünde kaç vekil sunucu (proxy) olduğunu söyler; giriş hız sınırı ziyaretçinin IP'sini `X-Forwarded-For`'dan bu sayıya göre okur. Yerelde `0`. Panel API'ye sitenin adresinden ulaşır (Next.js `rewrites`); Next.js bu başlığı eklemediği için o yoldan gelen bütün girişler tek IP sayılır. Canlıda (Phase 9) önündeki sunucu `/api/v1`'i doğrudan bu API'ye yönlendirmeli ve `X-Forwarded-For` eklemelidir.
+
 ## Komutlar
 
 | Komut                                                    | Ne yapar                                                                                                         |
@@ -86,10 +90,12 @@ Ayrıntılı sözleşme: `my-website-docs/phases/phase-5a-public-api-auth.md` (h
 | `POST /api/v1/auth/logout`                          | `204`, çerez silinir                                                                                                    |
 | `GET /api/v1/auth/me`                               | `200 { "data": { "user" } }`; oturum yoksa `401 UNAUTHENTICATED`                                                        |
 
+**Origin kuralı:** `/auth` ve `/admin` altındaki yazma istekleri (`POST`, `PUT`, `DELETE`) yalnızca sitenin kendi adresinden kabul edilir. İstekteki `Origin` başlığı `FRONTEND_URL`'in adresiyle birebir aynı değilse `403 FORBIDDEN_ORIGIN` döner (CSRF koruması; `GET` serbest). Tarayıcı bu başlığı kendisi koyar; `curl` ile denerken elle verin.
+
 Deneme:
 
 ```bash
-curl -c jar -H "Content-Type: application/json" \
+curl -c jar -H "Origin: http://localhost:3000" -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"…"}' localhost:4000/api/v1/auth/login
 curl -b jar localhost:4000/api/v1/auth/me
 ```
@@ -116,9 +122,10 @@ Taslağın durumu: `draft` (hiç yayınlanmadı), `published` (sitede), `unpubli
 Deneme (yukarıdaki girişten sonra, `jar` çereziyle):
 
 ```bash
-curl -b jar -H "Content-Type: application/json" -d @post.json localhost:4000/api/v1/admin/posts   # { "content": … } → id
-curl -b jar -X PUT -H "Content-Type: application/json" -d @post-v1.json localhost:4000/api/v1/admin/posts/<id>   # { "version": 1, "content": … }
-curl -b jar -H "Content-Type: application/json" -d '{"version":2}' localhost:4000/api/v1/admin/posts/<id>/publish
+O="Origin: http://localhost:3000"
+curl -b jar -H "$O" -H "Content-Type: application/json" -d @post.json localhost:4000/api/v1/admin/posts   # { "content": … } → id
+curl -b jar -H "$O" -X PUT -H "Content-Type: application/json" -d @post-v1.json localhost:4000/api/v1/admin/posts/<id>   # { "version": 1, "content": … }
+curl -b jar -H "$O" -H "Content-Type: application/json" -d '{"version":2}' localhost:4000/api/v1/admin/posts/<id>/publish
 curl "localhost:4000/api/v1/posts/<slug>?locale=tr"
 ```
 
