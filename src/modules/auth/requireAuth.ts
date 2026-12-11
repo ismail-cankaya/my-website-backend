@@ -1,9 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
 
-import { getSessionUser } from "../../modules/auth/auth.service.js";
-import { readSessionToken } from "../../modules/auth/sessionCookie.js";
-import type { PublicUser } from "../../modules/users/users.types.js";
-import { UnauthorizedError } from "../errors/index.js";
+import { getSessionUser } from "./auth.service.js";
+import { readSessionToken } from "./sessionCookie.js";
+import type { PublicUser } from "../users/users.types.js";
+import { UnauthorizedError } from "../../shared/errors/index.js";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace -- Express types are extended this way

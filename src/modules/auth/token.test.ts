@@ -55,6 +55,19 @@ describe("session token", () => {
     await expect(verifySessionToken(`${header}.${payload}.`)).resolves.toBeNull();
   });
 
+  it("rejects a token whose subject is not a UUID", async () => {
+    const key = new TextEncoder().encode(process.env.JWT_SECRET);
+    const token = await new SignJWT({ ver: 0 })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("admin")
+      .setIssuer("my-website-backend")
+      .setAudience("my-website-admin")
+      .setExpirationTime("1h")
+      .sign(key);
+
+    await expect(verifySessionToken(token)).resolves.toBeNull();
+  });
+
   it("rejects garbage", async () => {
     await expect(verifySessionToken("abc")).resolves.toBeNull();
   });

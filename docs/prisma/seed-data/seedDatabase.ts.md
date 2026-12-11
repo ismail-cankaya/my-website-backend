@@ -7,15 +7,16 @@ Frontend bugün içeriği kendi sahte verisinden okuyor. Phase 7'de API'ye geçt
 
 ## Nasıl çalışır? (adım adım)
 1. Bir **transaction** (işlem bloğu) açılır.
-2. Bütün projeler ve yazılar silinir. Veritabanındaki `ON DELETE CASCADE` çevirileri ve rakamları da siler.
-3. Her proje, frontend biçiminden Prisma'nın beklediği biçime çevrilip yazılır (`toProjectData`).
+2. Bütün taslaklar silinir. Veritabanındaki `ON DELETE CASCADE` yayın kopyalarını, çevirileri ve rakamları da siler.
+3. Her proje, frontend biçiminden Prisma'nın beklediği biçime çevrilip yazılır (`toProjectData`): **taslağı ve yayın kopyası birlikte**, tek bir iç içe oluşturmayla (Phase 5b).
 4. Her yazı aynı şekilde yazılır (`toPostData`).
 5. Tablolardaki gerçek kayıt sayıları sayılıp `{ projects, posts }` olarak döndürülür.
 
 ## Biçim dönüşümü (frontend → veritabanı)
 | Frontend | Veritabanı |
 |---|---|
-| `id: "task-tracker"` | Kullanılmaz; veritabanı kendi UUID'sini üretir |
+| `id: "task-tracker"` | Kullanılmaz; taslak kendi UUID'sini alır, yayın kopyası aynı UUID'yi paylaşır |
+| bütün içerik | Ayrıca taslağın `content` JSON'u (`toProjectDraftContent`, `toPostDraftContent`) |
 | `order` | `sortOrder` |
 | `translations.tr`, `translations.en` | İki `ProjectTranslation` satırı (`locale`) |
 | `translations.tr.metrics[i].value/format/decimals` | Bir `ProjectMetric` satırı (`position = i + 1`) |
@@ -39,12 +40,22 @@ if (tr.metrics.length !== en.metrics.length) {
 **Karar 1 → A:** Rakam tek bir satırda durur ve değeri Türkçe veriden alınır; her dil yalnızca açıklamayı (`label`) verir. İki dilde rakam sayısı farklıysa hangi açıklamanın hangi rakama ait olduğu bilinemez. Bu durumda sessizce yanlış veri yazmak yerine hata fırlatılır (**Fail Fast**).
 
 ```ts
+draft: { create: { ...toDraftData(toProjectDraftContent(project)), sortOrder: project.order } },
+```
+**Taslak (Phase 5b):** Her yayın satırının bir taslağı olmak zorunda (`Project.id` taslağın `id`'sine yabancı anahtar). Prisma'nın **iç içe oluşturma** (nested create) özelliği önce taslağı yazar, sonra yayın satırını aynı `id` ile. Örnek içerik zaten yayında olduğu için taslak `version: 1`, `hasUnpublishedChanges: false` ile yazılır: "bekleyen değişiklik yok".
+
+Taslağın şekli `src/modules/*/…draft.schema.ts`'teki şemalarla aynıdır. Projelerde fark: frontend'de rakamlar her dilin içinde (`translations.tr.metrics`), taslakta ise rakam bir kez ve etiketi iki dilde (`metrics[i].label.tr/en`). `toTranslationText` çevirinin rakamsız metin alanlarını tek tek seçer; hem yayın satırı (`toProjectTranslationRow`) hem taslak aynı listeyi kullanır, alan listesi tek yerde durur (**DRY**).
+
+Seed, "yayınla" ucunu kullanmaz: o uç yayın tarihini "şimdi" koyar, örnek içeriğin ise kendi tarihleri var. Bunun yerine taslak ve yayın kopyası aynı veriden birlikte yazılır; `seed.integration.test.ts` ikisinin eşleştiğini denetler.
+
+```ts
 const POST_TYPES = { blog: "BLOG", news: "NEWS" } as const;
 ```
 Frontend küçük harf, veritabanı enum'u büyük harf kullanıyor. Dönüşüm bir tabloyla yapılır: okunur ve yanlış değer derleme hatası verir.
 
 ## Kullanılan kavramlar
 - **Seed:** Veritabanını başlangıç ya da örnek veriyle doldurmak.
+- **Nested create (iç içe oluşturma):** Prisma'da ilişkili kayıtları tek bir `create` çağrısıyla birlikte yazmak.
 - **Idempotency:** Aynı işlemin kaç kez yapılırsa yapılsın aynı sonucu vermesi ("sil, sonra yaz").
 - **Transaction (ACID):** Birden fazla işlemin tek bir bütün gibi davranması.
 - **Mapper / data transformation:** Bir veri biçimini diğerine çeviren küçük fonksiyonlar (`toProjectData`, `toPostData`).

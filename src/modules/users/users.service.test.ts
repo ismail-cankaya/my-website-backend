@@ -44,6 +44,13 @@ describe("createAdmin", () => {
     expect(createUserMock).not.toHaveBeenCalled();
   });
 
+  it("rejects a password longer than 1024 characters", async () => {
+    const admin = { email: "admin@example.com", name: "Admin", password: "a".repeat(1025) };
+
+    await expect(createAdmin(admin)).rejects.toBeInstanceOf(ValidationError);
+    expect(createUserMock).not.toHaveBeenCalled();
+  });
+
   it("normalizes the email", async () => {
     createUserMock.mockResolvedValue({
       id: "id",

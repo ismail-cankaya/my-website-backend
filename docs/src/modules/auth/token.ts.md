@@ -28,6 +28,12 @@ const { payload } = await jwtVerify(token, secretKey, { algorithms: ["HS256"], i
 `algorithms: ["HS256"]` önemli bir korumadır: bilinen bir saldırıda başlığa `"alg": "none"` yazılır ve imzasız bir belirteç gönderilir; dikkatsiz bir kütüphane bunu kabul eder. Burada yalnızca HS256 kabul edilir.
 
 ```ts
+const userId = userIdSchema.safeParse(payload.sub);
+if (!userId.success || typeof payload.ver !== "number") return null;
+```
+İmzası doğru olsa bile `sub` bir UUID değilse belirteç reddedilir (Phase 5b). Kullanıcı kimlikleri her zaman UUID'dir; başka bir değer veritabanı sorgusuna ulaşırsa PostgreSQL hata verir ve istek `500` ile biterdi. Böyle bir belirteci yalnızca `JWT_SECRET`'ı bilen biri üretebilir, ama cevap yine "geçersiz oturum" (`401`) olmalıdır. Kontrol Zod'un `z.uuid()` şemasıyla yapılır; `safeParse` başarılıysa `userId.data` artık tipi kesin bir `string`'dir (tip dönüştürme, `as`, gerekmez).
+
+```ts
 } catch {
   return null;
 }

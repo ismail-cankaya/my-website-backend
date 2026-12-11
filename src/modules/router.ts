@@ -1,9 +1,14 @@
-import { Router } from "express";
+import express, { Router } from "express";
+
+import { createAdminRouter } from "./admin.router.js";
 
 import { createAuthRouter } from "./auth/auth.routes.js";
 import { healthRouter } from "./health/health.routes.js";
 import { postsRouter } from "./posts/posts.routes.js";
 import { projectsRouter } from "./projects/projects.routes.js";
+
+// Public requests and sign-in never need more than this.
+const PUBLIC_BODY_LIMIT = "100kb";
 
 /**
  * Every feature module mounts its routes here; app.ts serves them under /api/v1.
@@ -13,6 +18,11 @@ import { projectsRouter } from "./projects/projects.routes.js";
 export function createApiRouter(): Router {
   const apiRouter = Router();
 
+  // First, with its own session check and its own (larger) body limit.
+  apiRouter.use("/admin", createAdminRouter());
+
+  // Every other route reads JSON bodies up to 100 KB.
+  apiRouter.use(express.json({ limit: PUBLIC_BODY_LIMIT }));
   apiRouter.use("/health", healthRouter);
   apiRouter.use("/projects", projectsRouter);
   apiRouter.use("/posts", postsRouter);

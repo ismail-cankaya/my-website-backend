@@ -33,6 +33,8 @@ function postTranslation(locale: "tr" | "en", slug: string) {
 function createProject(slug: string) {
   return prisma.project.create({
     data: {
+      // Only the published rows matter here; the draft is an empty stub.
+      draft: { create: { content: {}, sortOrder: 0 } },
       year: 2026,
       technologies: ["Next.js"],
       sortOrder: 1,
@@ -60,6 +62,8 @@ describe("database schema", () => {
   it("allows the same slug in two languages of one post", async () => {
     const post = await prisma.post.create({
       data: {
+        // Only the published rows matter here; the draft is an empty stub.
+        draft: { create: { content: {} } },
         type: "BLOG",
         cover: "code",
         translations: {
@@ -75,6 +79,8 @@ describe("database schema", () => {
   it("deletes translations and metrics with their project", async () => {
     const project = await prisma.project.create({
       data: {
+        // Only the published rows matter here; the draft is an empty stub.
+        draft: { create: { content: {}, sortOrder: 0 } },
         year: 2026,
         technologies: [],
         sortOrder: 1,

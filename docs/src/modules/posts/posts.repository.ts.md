@@ -29,6 +29,10 @@ where: { ...publishedWhere, type },
 ```
 `type` verilmemişse `undefined`'dır ve Prisma onu yok sayar: blog ve haberler birlikte gelir.
 
+**Admin tarafı (Phase 5b):**
+- `findPostRecord(id)`: yayın satırlarını durumdan bağımsız okur. "Değişiklikleri at" bunlardan taslağı geri üretir.
+- `findPostSlugOwners({ slugs, exceptId })`: verilen slug'lardan birini herhangi bir dilde kullanan **başka** yazıların çevirileri. Blog ve haber **aynı adres uzayını** paylaşır: site bir yazıyı türüne bakmadan slug'ıyla bulur (`findPublishedPostBySlug`), bu yüzden bir haber bir blog yazısının slug'ını alamaz.
+
 ## Kullanılan kavramlar
 - **Repository Pattern**, **offset pagination**, **stable ordering**, **transaction**.
 - **Projection:** Yalnızca gereken sütunları okumak (`omit`).

@@ -17,11 +17,12 @@ Rehberin yolu, kod dosyasının yolunun aynısıdır; sonuna `.md` eklenir:
 2. **Hatalar ve doğrulama:** `src/shared/errors/AppError.ts` → `src/shared/middleware/errorHandler.ts` → `notFoundHandler.ts` → `validate.ts`
 3. **Bir modülün katmanları:** `src/modules/router.ts` → `health/health.routes.ts` → `health.controller.ts` → `health.service.ts` → `health.repository.ts`
 4. **Okuma uçları:** `src/modules/projects/projects.routes.ts` → `projects.controller.ts` → `projects.service.ts` → `projects.repository.ts` → `projects.mapper.ts`; ardından `posts/` (sayfalama)
-5. **Admin girişi:** `src/modules/users/password.ts` → `users.service.ts` → `src/cli/create-admin.ts` → `src/modules/auth/token.ts` → `sessionCookie.ts` → `auth.service.ts` → `src/shared/middleware/requireAuth.ts` → `rateLimit.ts`
-6. **Veritabanı:** `compose.yaml` → `prisma.config.ts` → `prisma/schema.prisma` → `src/database/prisma.ts`
-7. **Örnek içerik:** `prisma/seed.ts` → `prisma/seed-data/seedDatabase.ts` → `projects.ts`
-8. **Testler:** `src/app.test.ts` → `src/modules/health/health.service.test.ts` → `vitest.integration.config.mts` → `test/integration/schema.integration.test.ts` → `test/integration/auth.integration.test.ts`
-9. **Kalite araçları:** `eslint.config.mjs` → `vitest.config.mts` → `scripts/check-docs.mjs`
+5. **Admin girişi:** `src/modules/users/password.ts` → `users.service.ts` → `src/cli/create-admin.ts` → `src/modules/auth/token.ts` → `sessionCookie.ts` → `auth.service.ts` → `src/modules/auth/requireAuth.ts` → `src/shared/middleware/rateLimit.ts`
+6. **Taslak ve yayın (admin uçları):** `src/shared/drafts.ts` → `src/modules/admin.router.ts` → `src/modules/projects/projects.draft.schema.ts` → `projects.draft.mapper.ts` → `projectDrafts.repository.ts` → `projects.admin.service.ts` → `projects.admin.routes.ts`; ardından `src/shared/richText.schema.ts` ve `posts/` karşılıkları (`posts.draft.*`, `postDrafts.repository.ts`, `posts.admin.*`)
+7. **Veritabanı:** `compose.yaml` → `prisma.config.ts` → `prisma/schema.prisma` → `src/database/prisma.ts`
+8. **Örnek içerik:** `prisma/seed.ts` → `prisma/seed-data/seedDatabase.ts` → `projects.ts`
+9. **Testler:** `src/app.test.ts` → `src/modules/health/health.service.test.ts` → `vitest.integration.config.mts` → `test/integration/schema.integration.test.ts` → `test/integration/auth.integration.test.ts` → `test/integration/projects.admin.integration.test.ts` → `projects.publish.integration.test.ts`
+10. **Kalite araçları:** `eslint.config.mjs` → `vitest.config.mts` → `scripts/check-docs.mjs`
 
 ## Kurallar
 - Kod dosyası eklenince veya değişince rehberi **aynı commit'te** yazılır/güncellenir.

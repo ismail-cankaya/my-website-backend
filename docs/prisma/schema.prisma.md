@@ -8,11 +8,13 @@ Projeler ve yazılar burada tanımlanır. Frontend'in veri sözleşmesinin (`fea
 ## Tablolar
 | Tablo | Ne tutar | Dile bağlı mı? |
 |---|---|---|
-| `Project` | Yıl, teknolojiler, öne çıkan mı, sıra, görsel, durum | Hayır |
+| `ProjectDraft` | Admin'in üzerinde çalıştığı kopya: içeriğin tamamı tek bir JSON (`content`), sürüm sayacı, sıra, son kaydeden | Hayır (JSON'un içinde iki dil de var) |
+| `Project` | **Yayın kopyası:** yıl, teknolojiler, öne çıkan mı, sıra, görsel, durum | Hayır |
 | `ProjectTranslation` | Adres (`slug`), başlık, özet, problem/çözüm/sonuç… | Evet (`locale`) |
 | `ProjectMetric` | Rakam: değer (`40`), biçim (`percent`), ondalık, sıra | Hayır |
 | `ProjectMetricTranslation` | Rakamın açıklaması ("daha az toplantı süresi") | Evet |
-| `Post` | Tür (`BLOG`/`NEWS`), kapak, durum, yayın tarihi | Hayır |
+| `PostDraft` | Yazının taslağı (`ProjectDraft` ile aynı fikir, sırasız) | Hayır |
+| `Post` | **Yayın kopyası:** tür (`BLOG`/`NEWS`), kapak, durum, yayın tarihi | Hayır |
 | `PostTranslation` | Adres, başlık, özet, yazar, etiketler, gövde (Tiptap JSON) | Evet |
 | `User` | Admin hesabı: e-posta, ad, şifre özeti, oturum sürümü (`tokenVersion`) | Hayır |
 
@@ -70,11 +72,33 @@ model User {
 ```
 Admin hesapları (Phase 5a). Şifrenin kendisi hiçbir yerde saklanmaz, yalnızca özeti. `tokenVersion` şifre değişince bir artar; oturum belirteçleri sürümü taşıdığı için eski şifreyle açılmış oturumlar eşleşmez ve düşer. Hesaplar `npm run admin:create` ile açılır.
 
+```prisma
+model ProjectDraft {
+  content               Json
+  version               Int     @default(1)
+  hasUnpublishedChanges Boolean @default(true)
+  published             Project?
+}
+model Project {
+  id    String       @id @db.Uuid // the id of its draft
+  draft ProjectDraft @relation(fields: [id], references: [id], onDelete: Cascade)
+}
+```
+**Taslak ve yayın ayrı (Phase 5b, Karar 1 → B, Karar 2 → 1).** Admin kaydettiğinde yalnızca `ProjectDraft.content` değişir; site bundan etkilenmez. "Yayınla" denince içerik kontrol edilir ve `Project` ile çeviri/rakam tablolarına yazılır. Site yalnızca bu yayın tablolarını okur, bu yüzden taslak sitede yanlışlıkla görünemez.
+- `content` bir **`jsonb`** sütunu: taslak yarım olabilir (boş başlık gibi), bunu ancak şeklini dayatmayan bir sütun taşıyabilir. Şekli kod (Zod) denetler.
+- `Project.id` artık kendi kendine üretilmez; taslağının `id`'sidir ve aynı zamanda taslağa yabancı anahtardır (**shared primary key**, bire bir ilişki). "Bu yayının taslağı hangisi" sorusu için ek sütun gerekmez.
+- `onDelete: Cascade`: taslak silinince yayın kopyası, çevirileri ve rakamları da silinir. İçerik tek bir silmeyle tamamen gider.
+- `version`: her kayıtta bir artar. İki admin aynı taslağı aynı anda düzenlerse sonra kaydeden "çakışma" alır (**optimistic locking**, Phase 5b'nin servis katmanı).
+- `updatedBy`: son kaydeden admin. Admin silinirse alan boşalır (`onDelete: SetNull`), taslak kalır.
+- `ProjectDraft.sortOrder` sıralamanın asıl yeri; sıralama yayın beklemeden hem taslağa hem yayın kopyasına yazılır.
+
 ## Kullanılan kavramlar
 - **Translation Table Pattern:** Dile bağlı alanlar ayrı bir `*Translation` tablosunda, dil başına bir satır.
 - **Single Table Inheritance:** Benzer türlerin tek tabloda bir tür sütunuyla tutulması.
 - **Referential integrity:** Yabancı anahtarlarla tablolar arası tutarlılığın veritabanınca korunması.
 - **Index:** Sorguları hızlandıran, kitap sonundaki dizin benzeri yapı.
+- **Draft / Publish:** İçeriğin üzerinde çalışılan ve yayında olan iki hâlinin ayrı tutulması (WordPress, Strapi gibi içerik yönetim sistemlerinde yaygın).
+- **Shared primary key:** Bire bir ilişkide ikinci tablonun birincil anahtarının birincinin anahtarı olması.
 
 ## Bağlantılı dosyalar
 - `prisma/migrations/`: bu dosyadan üretilen SQL
@@ -83,6 +107,6 @@ Admin hesapları (Phase 5a). Şifrenin kendisi hiçbir yerde saklanmaz, yalnızc
 - `prisma/seed.ts`: bu tabloları doldurur
 
 ## Dikkat
-- "Bir slug bütün dillerde tek kayda ait olmalı" kuralı tek bir kısıtla yazılamaz: bir yazının TR ve EN slug'ı aynı olabilir. Bu kural Phase 5b'de, kayıt yazılırken servis katmanında kontrol edilecek.
+- "Bir slug bütün dillerde tek kayda ait olmalı" kuralı tek bir kısıtla yazılamaz: bir yazının TR ve EN slug'ı aynı olabilir. Bu kural yayınlarken servis katmanında kontrol edilir (Phase 5b). Taslaktaki slug'lar JSON'un içinde olduğu için veritabanı onları hiç denetlemez.
 - Okuma uçları yalnızca `status = PUBLISHED`, `publishedAt` dolu ve her dilde çevirisi olan kayıtları gösterir (Phase 5a). Seed her şeyi `PUBLISHED` yazar.
-- Migration dosyaları elle değiştirilmez. Şemayı değiştir, `npm run db:migrate` çalıştır.
+- Migration dosyaları normalde elle değiştirilmez: şemayı değiştir, `npm run db:migrate` çalıştır. **Tek istisna** `…_add_drafts` migration'ıdır: `prisma migrate dev --create-only` ile üretildi, sonra içine elle bir **geri doldurma** (back-fill) bölümü eklendi. Var olan her proje ve yazı için, yayın satırlarından `jsonb_build_object` ile bir taslak üretir; yoksa yeni yabancı anahtar (`Project.id` → `ProjectDraft.id`) eski satırlarda karşılık bulamaz ve migration başarısız olurdu. Bir kez uygulanmış bir migration bir daha değiştirilmez.

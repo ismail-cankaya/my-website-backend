@@ -34,6 +34,11 @@ declare global {
 **Declaration merging:** Express'in kendi `Locals` tipine yeni bir alan eklenir. Böylece `response.locals.validated` yazımı TypeScript'te tanınır. Değer `unknown`'dır; tipini `getValidated` verir.
 
 ```ts
+export function toErrorDetails(issues: z.core.$ZodIssue[]): ErrorDetail[]
+```
+Zod'un hata listesini API'nin `details` biçimine çevirir: `{ path: "translations.en.title", message }`. Phase 5b'de dışa açıldı: "yayınla" ucu, istekte değil veritabanındaki taslakta bulunan eksikleri de aynı biçimde bildirir.
+
+```ts
 export function getValidated<Schema extends z.ZodType>(response, part, _schema: Schema): z.output<Schema>
 ```
 **Generic (tip parametresi):** Fonksiyon hangi şemayla çağrılırsa dönüş tipi o şemanın çıktısıdır: `{ locale: "tr" | "en"; featured?: boolean }`. Değer zaten `validate`'te aynı şemayla üretildiği için tip ile değer örtüşür; `_schema` yalnızca tipi taşır, ikinci kez çalıştırılmaz. Route'ta `validate` unutulmuşsa değer yoktur ve bir programcı hatası (`Error` → 500) fırlatılır; böylece hata ilk testte görünür.

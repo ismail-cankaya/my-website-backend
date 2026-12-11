@@ -38,6 +38,12 @@ orderBy: { id: "asc" },
 ```
 Slug **herhangi bir dildeki** çeviride aranır: `/en/projects/gorev-takibi` gibi yanlış dildeki bir adres de projeyi bulur, frontend doğru adrese yönlendirir. Phase 5b'ye kadar iki projenin farklı dillerde aynı slug'ı taşıması mümkündür; `orderBy` bu durumda sonucun her seferinde aynı olmasını sağlar.
 
+`projectInclude` dışa açıktır (Phase 5b): seed testi ve taslak tarafı aynı yükleme tanımını kullanır.
+
+**Admin tarafı (Phase 5b):**
+- `findProjectRecord(id)`: yayın satırlarını durumdan bağımsız okur (yayından kaldırılmış bir projenin satırları da). "Değişiklikleri at" bunlardan taslağı geri üretir.
+- `findSlugOwners({ slugs, exceptId })`: verilen slug'lardan birini **herhangi bir dilde** kullanan **başka** projelerin çevirileri. Yayınlamadan önce "bu adres başkasının mı" sorusunu cevaplar. Yalnızca `slug` ve `locale` seçilir: cevap için gereken bu kadar.
+
 ## Kullanılan kavramlar
 - **Repository Pattern:** Veritabanı erişimini tek bir katmanın arkasına saklamak.
 - **Eager loading:** İlişkili kayıtları (çeviriler, rakamlar) tek sorguda birlikte yüklemek; her proje için ayrı sorgu atmamak (**N+1 problemi**).

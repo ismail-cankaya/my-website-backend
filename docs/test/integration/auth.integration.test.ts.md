@@ -42,5 +42,5 @@ Form biçimindeki (`application/x-www-form-urlencoded`) gövde kabul edilmez: AP
 - **Integration test**, **user enumeration**, **rate limiting**, **session invalidation**, **CSRF**.
 
 ## Bağlantılı dosyalar
-- `src/modules/auth/`, `src/shared/middleware/requireAuth.ts`, `rateLimit.ts`
+- `src/modules/auth/`, `src/modules/auth/requireAuth.ts`, `rateLimit.ts`
 - `src/modules/users/users.service.ts`: hesap açma ve şifre değiştirme

@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 
-import { getAuthenticatedUser } from "../../shared/middleware/requireAuth.js";
+import { getAuthenticatedUser } from "./requireAuth.js";
 import { getValidated } from "../../shared/middleware/validate.js";
 import { loginBodySchema } from "./auth.schema.js";
 import { login } from "./auth.service.js";

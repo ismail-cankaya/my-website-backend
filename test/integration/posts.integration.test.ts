@@ -28,6 +28,8 @@ function translations(slugPrefix: string) {
 function createPost(slugPrefix: string, status: "DRAFT" | "PUBLISHED") {
   return prisma.post.create({
     data: {
+      // Only the published rows matter here; the draft is an empty stub.
+      draft: { create: { content: {} } },
       type: "BLOG",
       cover: "list",
       status,
@@ -48,6 +50,18 @@ beforeAll(async () => {
   await createPost("ayni-gun-1", "PUBLISHED");
   await createPost("ayni-gun-2", "PUBLISHED");
   await createPost("taslak", "DRAFT");
+  // Published, but written in Turkish only: the API must not show it.
+  await prisma.post.create({
+    data: {
+      // Only the published rows matter here; the draft is an empty stub.
+      draft: { create: { content: {} } },
+      type: "BLOG",
+      cover: "list",
+      status: "PUBLISHED",
+      publishedAt: SAME_DAY,
+      translations: { create: translations("yarim").filter((row) => row.locale === "tr") },
+    },
+  });
 });
 
 afterAll(async () => {
@@ -137,5 +151,14 @@ describe("GET /api/v1/posts/:slug", () => {
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe("NOT_FOUND");
+  });
+
+  it("hides a published post written in one language", async () => {
+    const list = await getPosts("locale=tr&pageSize=50");
+    const slugs = (list.body.data as Array<{ slug: string }>).map((post) => post.slug);
+    const single = await request(app).get("/api/v1/posts/yarim-tr?locale=tr");
+
+    expect(slugs).not.toContain("yarim-tr");
+    expect(single.status).toBe(404);
   });
 });

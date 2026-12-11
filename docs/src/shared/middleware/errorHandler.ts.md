@@ -8,7 +8,7 @@ Bir route, servis ya da Express'in kendisi hata fırlattığında istek buraya g
 | Hata | Yanıt |
 |---|---|
 | `AppError` (ör. `NotFoundError`) | Kendi durumu ve kodu: `404 NOT_FOUND` |
-| `express.json()`'ın gövde hataları | Bozuk JSON → `400 INVALID_JSON`, 100 kb'tan büyük → `413 PAYLOAD_TOO_LARGE` |
+| `express.json()`'ın gövde hataları | Bozuk JSON → `400 INVALID_JSON`, sınırdan büyük (herkese açık uçlarda 100 KB, admin uçlarında 1 MB) → `413 PAYLOAD_TOO_LARGE` |
 | İsteğin neden olduğu diğer hatalar (`status` 4xx + `expose: true`) | Desteklenmeyen karakter kümesi veya sıkıştırma → `415 UNSUPPORTED_MEDIA_TYPE`, diğerleri → kendi 4xx durumu + `BAD_REQUEST` |
 | Çözülemeyen adres (`/projects/%ZZ`): router'ın `URIError`'ı | `400 BAD_REQUEST` |
 | Geri kalan her şey | `500 INTERNAL_ERROR`, mesaj hep aynı: `"Internal server error"` |

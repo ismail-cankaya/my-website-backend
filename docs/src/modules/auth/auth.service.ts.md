@@ -32,7 +32,7 @@ Geçerli bir imza **tek başına yetmez**. JWT durumsuzdur: imzalandıktan sonra
 ## Bağlantılı dosyalar
 - `src/modules/users/users.service.ts`: `verifyCredentials`, `findSession`
 - `token.ts`: belirteç
-- `auth.controller.ts`, `src/shared/middleware/requireAuth.ts`: kullananlar
+- `auth.controller.ts`, `src/modules/auth/requireAuth.ts`: kullananlar
 
 ## Dikkat
 - Çıkış (`logout`) yalnızca tarayıcıdaki çerezi siler. Çıkıştan önce kopyalanmış bir belirteç süresi dolana kadar geçerlidir; bütün oturumları hemen kapatmanın yolu şifreyi değiştirmektir (`npm run admin:password`).

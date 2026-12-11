@@ -1,15 +1,12 @@
 # `src/modules/posts/posts.mapper.test.ts`
 
-> **Özet:** Yazı mapper'ının birim testleri: tarih biçimi, tür adı, listede gövdenin olmaması, tek yazıda gövdenin korunması.
+> **Özet:** Yazı mapper'ının birim testleri: tür adı, listede gövdenin olmaması, tek yazıda gövdenin korunması.
 
 ## Ne işe yarar?
 `buildRecord()` repository'nin döneceği şekilde elle bir yazı kurar (veritabanı gerekmez) ve mapper'ın çıktısı kontrol edilir.
 
 ## Kod üzerinden açıklama
-```ts
-expect(toIsoDate(new Date("2026-12-04T00:00:00Z"))).toBe("2026-12-04");
-```
-Tarih UTC gece yarısı. Saat dilimine göre çevrilseydi Türkiye saatinde de aynı gün çıkardı, ama Amerika'da bir önceki güne kayardı; `toISOString` bunu önler.
+Tarih biçiminin testi Phase 5b'de `src/shared/date.test.ts`'e taşındı.
 
 ```ts
 expect(summary).not.toHaveProperty("body");

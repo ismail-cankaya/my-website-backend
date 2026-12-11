@@ -1,6 +1,14 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { seedDatabase } from "../../prisma/seed-data/seedDatabase.js";
 import { prisma } from "../../src/database/prisma.js";
+import { toPostDraftContent } from "../../src/modules/posts/posts.draft.mapper.js";
+import {
+  postDraftContentSchema,
+  postPublishSchema,
+} from "../../src/modules/posts/posts.draft.schema.js";
+import { toProjectDraftContent } from "../../src/modules/projects/projects.draft.mapper.js";
+import { projectDraftContentSchema } from "../../src/modules/projects/projects.draft.schema.js";
+import { projectInclude } from "../../src/modules/projects/projects.repository.js";
 import { resetDatabase } from "./resetDatabase.js";
 
 async function countRows() {
@@ -73,6 +81,51 @@ describe("seedDatabase", () => {
       projectTranslations: 8,
       postTranslations: 12,
     });
+  });
+
+  it("gives every sample item a draft with the same id", async () => {
+    await seedDatabase(prisma);
+
+    const projects = await prisma.project.findMany({ include: { draft: true } });
+    const posts = await prisma.post.findMany({ include: { draft: true } });
+    const drafts = [...projects, ...posts].map((item) => item.draft);
+
+    expect(drafts).toHaveLength(10);
+    for (const draft of drafts) {
+      expect(draft).toMatchObject({ version: 1, hasUnpublishedChanges: false });
+    }
+    expect(projects.every((project) => project.draft.id === project.id)).toBe(true);
+    expect(projects.every((project) => project.draft.sortOrder === project.sortOrder)).toBe(true);
+  });
+
+  it("every project draft passes the draft schema and matches its published copy", async () => {
+    await seedDatabase(prisma);
+
+    const projects = await prisma.project.findMany({
+      include: { ...projectInclude, draft: true },
+    });
+
+    expect(projects).toHaveLength(4);
+    for (const { draft, ...published } of projects) {
+      const content = projectDraftContentSchema.parse(draft.content);
+      expect(content).toEqual(toProjectDraftContent(published));
+    }
+  });
+
+  it("every post draft passes both schemas and matches its published copy", async () => {
+    await seedDatabase(prisma);
+
+    const posts = await prisma.post.findMany({
+      include: { translations: true, draft: true },
+    });
+
+    expect(posts).toHaveLength(6);
+    for (const { draft, ...published } of posts) {
+      const content = postDraftContentSchema.parse(draft.content);
+      expect(content).toEqual(toPostDraftContent(published));
+      // The sample posts are on the site, so they must also pass the publish check.
+      expect(postPublishSchema.safeParse(content).success).toBe(true);
+    }
   });
 
   it("stores the post body as Tiptap JSON", async () => {

@@ -13,6 +13,8 @@
 | Proje silinince | Çeviri + rakam + rakam çevirisi olan proje silinir | Üç tablo da 0 kayıt |
 | Aynı dilde ikinci çeviri | Aynı projeye ikinci `tr` | `P2002` hatası |
 
+Projeler ve yazılar burada doğrudan yayın tablolarına yazılır; Phase 5b'den beri her birinin içine boş bir taslak (`draft: { create: { content: {} } }`) eklenir, çünkü yayın satırı taslağı olmadan var olamaz. Testlerin konusu yayın tablolarının kısıtları; taslağın içeriği önemsiz.
+
 ## Kod üzerinden açıklama
 ```ts
 await expect(createProject("ayni")).rejects.toMatchObject({ code: "P2002" });

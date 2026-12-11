@@ -10,7 +10,7 @@ Bir istek şu sırayla geçer:
 1. `requestLogger`: isteğe bir kimlik verir ve yanıt bitince log'a yazar. **İlk sırada**, çünkü sonraki adımlar isteği erken bitirebilir (CORS ön kontrolü, bozuk JSON); logger onlardan sonra gelseydi bu istekler hiç log'a girmezdi.
 2. `helmet()`: yanıta güvenlik başlıkları ekler (ör. `X-Content-Type-Options: nosniff`).
 3. `cors(...)`: tarayıcıdan yalnızca frontend adresinin API'yi çağırmasına izin verir.
-4. `express.json({ limit: "100kb" })`: JSON gövdeyi okur, `req.body`'ye koyar; 100 kb'tan büyüğünü reddeder.
+4. JSON gövde burada değil, router'larda okunur (Phase 5b): admin uçları 1 MB, öteki uçlar 100 KB kabul eder (bkz. `src/modules/router.ts`).
 5. `cookieParser()`: `Cookie` başlığını okuyup `request.cookies`'e koyar (oturum çerezi). Express 5 çerez yazabilir ama gelen çerezi okumaz.
 6. `/api/v1` → `createApiRouter()`: modüllerin route'ları. Her `createApp()` kendi yönlendiricilerini üretir (bkz. `src/modules/router.ts`).
 7. `notFoundHandler`: hiçbir route eşleşmediyse `404`.
@@ -29,10 +29,7 @@ app.use(cors({ origin: [new URL(env.FRONTEND_URL).origin] }));
 - Liste (`[...]`) kullanılır, çünkü tek bir metin verilirse `cors` paketi bu başlığı **her** isteğe yazar. Liste verilince yalnızca listedeki adresten gelen isteğe yazar; `https://evil.example`'dan gelen isteğe başlık hiç eklenmez.
 - `new URL(...).origin` adresi sadeleştirir: `.env`'de `http://localhost:3000/` (sonda `/` ile) yazılsa bile tarayıcının gönderdiği `http://localhost:3000` ile eşleşir.
 
-```ts
-app.use(express.json({ limit: "100kb" }));
-```
-Gövde sınırı, birinin dev bir istek göndererek sunucunun belleğini doldurmasını zorlaştırır. Gövde alan ilk uç giriştir (`POST /api/v1/auth/login`); Phase 5b'deki admin uçları da aynı sınırla çalışacak.
+**Gövde sınırı neden burada değil?** Phase 4–5a'da `app.use(express.json({ limit: "100kb" }))` buradaydı ve her isteğe uygulanıyordu. Phase 5b'de admin uçları daha büyük gövde (iki dilde uzun bir yazı) kabul etmeli. Bir isteğin gövdesi yalnızca bir kez okunur ve ilk okuyan sınırı belirler: genel sınır burada kalsaydı admin router'ına hiç ulaşmadan `413` dönerdi. Bu yüzden okuma router'lara taşındı. Gövde sınırı, birinin dev bir istek göndererek sunucunun belleğini doldurmasını zorlaştırır.
 
 ## Kullanılan kavramlar
 - **Middleware Pattern / Chain of Responsibility:** İstek sıralı fonksiyonlardan geçer.

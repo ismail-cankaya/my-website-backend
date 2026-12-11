@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toIsoDate, toLocalizedPost, toPostSummary } from "./posts.mapper.js";
+import { toLocalizedPost, toPostSummary } from "./posts.mapper.js";
 import type { PostRecord } from "./posts.repository.js";
 
 const POST_ID = "01900000-0000-7000-8000-000000000002";
@@ -38,10 +38,6 @@ function buildRecord(): PostRecord {
 }
 
 describe("posts mapper", () => {
-  it("formats the date like the frontend", () => {
-    expect(toIsoDate(new Date("2026-12-04T00:00:00Z"))).toBe("2026-12-04");
-  });
-
   it("lowercases the post type", () => {
     expect(toPostSummary(buildRecord(), "tr").type).toBe("news");
   });
