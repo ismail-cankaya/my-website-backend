@@ -15,7 +15,7 @@ cp .env.example .env            # değerleri gözden geçir; JWT_SECRET boş, do
 cp .env.test.example .env.test  # entegrasyon testleri için
 npm run db:up                   # PostgreSQL'i Docker'da açar (localhost:5434)
 npm run db:migrate              # tabloları oluşturur ve Prisma istemcisini üretir
-npm run db:seed                 # örnek içeriği yazar (4 proje, 6 yazı)
+npm run db:seed                 # örnek içerik (4 proje, 6 yazı); var olan içeriği siler
 npm run admin:create -- --email admin@example.com --name "Ad Soyad"   # ilk admin hesabı
 npm run dev                     # http://localhost:4000/api/v1/health
 ```
@@ -48,7 +48,7 @@ PostgreSQL bilgisayarda 5432'de zaten kurulu olabileceği için Docker'daki veri
 | `npm run db:up`                                          | Docker'da PostgreSQL'i açar ve hazır olmasını bekler                                                             |
 | `npm run db:migrate`                                     | Şema değişikliğinden migration üretir, uygular, istemciyi üretir                                                 |
 | `npm run db:generate`                                    | Yalnızca Prisma istemcisini üretir (`src/generated/prisma`)                                                      |
-| `npm run db:seed`                                        | Örnek içeriği yazar; tekrar çalıştırılabilir                                                                     |
+| `npm run db:seed`                                        | Örnek içeriği yazar. **Bütün proje ve yazıları siler**, bu yüzden canlıda çalışmaz                               |
 | `npm run content:import -- --email …`                    | Gerçek projeleri (DavetKart, Remote Control, Araba Fiyat Takip) ekleyip yayınlar; panelde olanlara dokunmaz      |
 | `npm run db:reset`                                       | Veritabanını sıfırlar, migration'ları ve seed'i yeniden uygular                                                  |
 | `npm run admin:create -- --email … --name "…"`           | Admin hesabı açar; şifre ekrana yazılmadan iki kez sorulur (en az 12 karakter)                                   |

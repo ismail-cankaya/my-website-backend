@@ -22,6 +22,9 @@ try {
 ```
 Dosyanın en üst seviyesinde `await` var (**top-level await**). ESM modüllerinde bir fonksiyonun içinde olmadan `await` yazılabilir. Hata olursa yakalanmaz: Node.js hatayı yazdırır ve sıfırdan farklı bir çıkış koduyla biter, `npm run db:seed` de başarısız görünür.
 
+## Phase 8: canlı koruması
+Seed, var olan bütün proje ve yazıları silip örnekleri yazar. `NODE_ENV=production` iken çalışmayı reddeder; gerçek içerik için `npm run content:import` kullanılır.
+
 ## Kullanılan kavramlar
 - **Entry point (giriş noktası):** Bir programın çalışmaya başladığı dosya.
 - **try/finally:** Hata olsa da olmasa da çalışması gereken temizlik kodu.
