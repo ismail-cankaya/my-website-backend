@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { MockVisual } from "../generated/prisma/enums.js";
+import { contentImageSchema } from "./image.schema.js";
 
 // The post body as JSON, in exactly the shape the site can draw
 // (my-website-frontend: src/features/posts/types.ts → PostBody). The Tiptap
@@ -86,7 +87,14 @@ const listItemsSchema = z.array(listItemSchema).max(200).default([]);
 
 const figureSchema = z.object({
   type: z.literal("figure"),
-  attrs: z.object({ visual: z.enum(MockVisual), caption: z.string().max(300) }),
+  attrs: z.object({
+    visual: z.enum(MockVisual),
+    caption: z.string().max(300),
+    // An uploaded picture, shown instead of the drawing, and its description.
+    // Left out when there is none.
+    image: contentImageSchema.optional(),
+    alt: z.string().max(300).optional(),
+  }),
 });
 
 const blockSchema = z.union([

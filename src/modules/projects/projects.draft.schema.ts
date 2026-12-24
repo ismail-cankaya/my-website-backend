@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { MetricFormat, MockVisual } from "../../generated/prisma/enums.js";
+import { imageAltSchema, optionalImageSchema } from "../../shared/image.schema.js";
 import { publishedSlugSchema } from "../../shared/slug.js";
 
 // A project's draft is checked twice (Phase 5b):
@@ -21,6 +22,7 @@ const MAX = {
   longText: 5000,
   technology: 50,
   metricLabel: 100,
+  link: 500,
 } as const;
 
 const MAX_TECHNOLOGIES = 20;
@@ -48,7 +50,24 @@ function translationSchema(text: (max: number) => z.ZodType<string>, slug: z.Zod
     problem: text(MAX.longText),
     solution: text(MAX.longText),
     result: text(MAX.longText),
+    imageAlt: imageAltSchema,
   });
+}
+
+// Where the project can be seen: its code, the running site, a download. All optional.
+const NO_LINKS = { repository: "", live: "", download: "" };
+
+// Publishing: empty, or a full https address.
+const publishedLink = z
+  .string()
+  .trim()
+  .max(MAX.link)
+  .refine((link) => link === "" || z.url({ protocol: /^https$/ }).safeParse(link).success, {
+    message: "Use a full address that starts with https://",
+  });
+
+function linksSchema(link: z.ZodType<string>) {
+  return z.object({ repository: link, live: link, download: link }).default(NO_LINKS);
 }
 
 const yearSchema = z.number().int().min(1900).max(2100);
@@ -59,6 +78,8 @@ export const projectDraftContentSchema = z.object({
   technologies: z.array(draftText(MAX.technology)).max(MAX_TECHNOLOGIES),
   isFeatured: z.boolean(),
   visual: z.enum(MockVisual).nullable(),
+  image: optionalImageSchema,
+  links: linksSchema(draftText(MAX.link)),
   translations: z.object({
     tr: translationSchema(draftText, draftText(MAX.slug)),
     en: translationSchema(draftText, draftText(MAX.slug)),
@@ -76,26 +97,37 @@ export const projectDraftContentSchema = z.object({
     .max(MAX_METRICS),
 });
 
-export const projectPublishSchema = z.object({
-  year: yearSchema,
-  technologies: z.array(requiredText(MAX.technology)).max(MAX_TECHNOLOGIES),
-  isFeatured: z.boolean(),
-  visual: z.enum(MockVisual),
-  translations: z.object({
-    tr: translationSchema(requiredText, publishedSlugSchema),
-    en: translationSchema(requiredText, publishedSlugSchema),
-  }),
-  metrics: z
-    .array(
-      z.object({
-        value: z.number(),
-        format: z.enum(MetricFormat),
-        decimals: decimalsSchema,
-        label: z.object({ tr: requiredText(MAX.metricLabel), en: requiredText(MAX.metricLabel) }),
-      }),
-    )
-    .max(MAX_METRICS),
-});
+export const projectPublishSchema = z
+  .object({
+    year: yearSchema,
+    technologies: z.array(requiredText(MAX.technology)).max(MAX_TECHNOLOGIES),
+    isFeatured: z.boolean(),
+    // One of the two is enough (see refine below).
+    visual: z.enum(MockVisual).nullable(),
+    image: optionalImageSchema,
+    links: linksSchema(publishedLink),
+    translations: z.object({
+      tr: translationSchema(requiredText, publishedSlugSchema),
+      en: translationSchema(requiredText, publishedSlugSchema),
+    }),
+    metrics: z
+      .array(
+        z.object({
+          value: z.number(),
+          format: z.enum(MetricFormat),
+          decimals: decimalsSchema,
+          label: z.object({ tr: requiredText(MAX.metricLabel), en: requiredText(MAX.metricLabel) }),
+        }),
+      )
+      .max(MAX_METRICS),
+  })
+  .refine((content) => content.visual !== null || content.image !== null, {
+    path: ["visual"],
+    message: "Required",
+    // Also checked when other fields are wrong, so every missing field is listed at once.
+    when: () => true,
+  });
 
 export type ProjectDraftContent = z.output<typeof projectDraftContentSchema>;
 export type PublishableProject = z.output<typeof projectPublishSchema>;
+export type ProjectLinks = ProjectDraftContent["links"];

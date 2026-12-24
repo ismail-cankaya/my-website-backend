@@ -1,5 +1,7 @@
 import type { MetricFormat, MockVisual } from "../../generated/prisma/client.js";
+import type { ContentImage } from "../../shared/image.schema.js";
 import type { Locale } from "../../shared/locale.js";
+import type { ProjectLinks } from "./projects.draft.schema.js";
 
 // The shapes the API answers with. They match the frontend's contract
 // (my-website-frontend/src/features/projects/types.ts), so Phase 7 only swaps the data source.
@@ -22,6 +24,11 @@ export type LocalizedProject = {
   // Lower number = shown first.
   order: number;
   visual: MockVisual;
+  // Shown instead of the drawing. The files: /api/v1/media/<id>.webp and <id>-800.webp.
+  image: ContentImage | null;
+  imageAlt: string;
+  // Full https addresses; empty when there is none.
+  links: ProjectLinks;
   slug: string;
   title: string;
   category: string;

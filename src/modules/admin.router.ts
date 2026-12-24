@@ -1,6 +1,7 @@
 import express, { Router } from "express";
 
 import { requireAuth } from "./auth/requireAuth.js";
+import { mediaAdminRouter } from "./media/media.admin.routes.js";
 import { postsAdminRouter } from "./posts/posts.admin.routes.js";
 import { projectsAdminRouter } from "./projects/projects.admin.routes.js";
 
@@ -21,6 +22,7 @@ export function createAdminRouter(): Router {
 
   adminRouter.use("/projects", projectsAdminRouter);
   adminRouter.use("/posts", postsAdminRouter);
+  adminRouter.use("/media", mediaAdminRouter);
 
   return adminRouter;
 }

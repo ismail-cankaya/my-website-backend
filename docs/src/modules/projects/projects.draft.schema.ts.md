@@ -36,6 +36,9 @@ Rakam bir kez tutulur, yalnızca etiketi iki dilde (Phase 4, Karar 1 → A ile a
 
 Hata yolları içerik köküne görelidir: `translations.en.title`. Panel bunu doğrudan forma bağlar ("İngilizce başlık zorunlu").
 
+## Görsel (Phase 7b)
+`image` yüklenen görseldir, `visual` hazır çizimdir. Yayınlamak için ikisinden biri yeter. Bu kural `when: () => true` ile öteki alanlar hatalıyken de çalışır; eksiklerin tamamı bir kerede görünür. `imageAlt` isteğe bağlıdır. `links` (kaynak kod, canlı site, indirme) boş ya da tam bir `https://` adresi olabilir.
+
 ## Kullanılan kavramlar
 - **Schema validation**, **DRY**, **higher-order function**, **progressive validation** (aynı veriye farklı aşamalarda farklı sıkılıkta kontrol).
 

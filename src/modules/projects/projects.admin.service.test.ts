@@ -45,6 +45,7 @@ const EMPTY_TRANSLATION = {
   problem: "",
   solution: "",
   result: "",
+  imageAlt: "",
 };
 
 const CONTENT: ProjectDraftContent = {
@@ -52,6 +53,8 @@ const CONTENT: ProjectDraftContent = {
   technologies: [],
   isFeatured: false,
   visual: null,
+  image: null,
+  links: { repository: "", live: "", download: "" },
   translations: { tr: EMPTY_TRANSLATION, en: EMPTY_TRANSLATION },
   metrics: [],
 };
@@ -85,6 +88,7 @@ function completeContent(): ProjectDraftContent {
     problem: "Problem",
     solution: "Solution",
     result: "Result",
+    imageAlt: "",
   });
   return { ...CONTENT, year: 2026, visual: "grid", translations: { tr: text("x"), en: text("y") } };
 }

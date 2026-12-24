@@ -18,6 +18,9 @@ type ConflictCode = "EDIT_CONFLICT" | "SLUG_TAKEN" | "NOT_PUBLISHED" | "NEVER_PU
 ```
 **Union type:** Yalnızca bu dört metin kabul edilir; yazım hatası derleme hatası verir. `details` isteğe bağlı: `SLUG_TAKEN` hangi dildeki slug'ın çakıştığını söyler.
 
+## `MEDIA_IN_USE` (Phase 7b)
+Bir içerikte kullanılan dosya silinmek istendiğinde döner.
+
 ## Kullanılan kavramlar
 - **HTTP 409 Conflict**, **union type**, **inheritance** (`AppError`'dan türer).
 

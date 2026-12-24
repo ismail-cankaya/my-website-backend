@@ -1,5 +1,6 @@
 import type { PostType } from "../../generated/prisma/client.js";
 import { toIsoDate } from "../../shared/date.js";
+import { readContentImage } from "../../shared/image.schema.js";
 import type { Locale } from "../../shared/locale.js";
 import type { PostRecord, PostSummaryRecord } from "./posts.repository.js";
 import type { LocalizedPost, PostSummary, PostTypeName } from "./posts.types.js";
@@ -43,6 +44,8 @@ export function toPostSummary(record: PostSummaryRecord, locale: Locale): PostSu
     type: POST_TYPE_NAMES[record.type],
     publishedAt: getPublishedAt(record),
     cover: record.cover,
+    image: readContentImage(record.image),
+    imageAlt: translation.imageAlt,
     slug: translation.slug,
     title: translation.title,
     excerpt: translation.excerpt,

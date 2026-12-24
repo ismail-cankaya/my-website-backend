@@ -6,6 +6,7 @@ import { createAdminRouter } from "./admin.router.js";
 
 import { createAuthRouter } from "./auth/auth.routes.js";
 import { healthRouter } from "./health/health.routes.js";
+import { mediaRouter } from "./media/media.routes.js";
 import { postsRouter } from "./posts/posts.routes.js";
 import { projectsRouter } from "./projects/projects.routes.js";
 
@@ -32,6 +33,7 @@ export function createApiRouter(): Router {
   apiRouter.use("/health", healthRouter);
   apiRouter.use("/projects", projectsRouter);
   apiRouter.use("/posts", postsRouter);
+  apiRouter.use("/media", mediaRouter);
   apiRouter.use("/auth", createAuthRouter());
 
   return apiRouter;

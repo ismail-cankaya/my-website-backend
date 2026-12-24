@@ -37,6 +37,9 @@ export type PostDraftContent = z.output<typeof postDraftContentSchema>;
 ```
 Tip şemadan türetilir (**single source of truth**). `z.output`, dönüşümlerden **sonraki** tiptir (ör. `codeBlock`'taki `language: null` atılmış hâli).
 
+## Görsel (Phase 7b)
+`image` yüklenen görseldir, `cover` hazır çizimdir. Yayınlamak için ikisinden biri yeter. Bu kural `when: () => true` ile öteki alanlar hatalıyken de çalışır; eksiklerin tamamı bir kerede görünür. `imageAlt` isteğe bağlıdır.
+
 ## Kullanılan kavramlar
 - **Zod şeması**, **iki seviyeli doğrulama** (taslak / yayın), **defense in depth**, **refine**, **type inference**.
 

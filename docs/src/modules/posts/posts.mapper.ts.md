@@ -27,6 +27,9 @@ type TranslationOf<Record extends PostSummaryRecord> = Record["translations"][nu
 
 Eksik çeviri ya da boş `publishedAt` gelirse hata fırlatılır; repository ikisini de süzdüğü için bu yalnızca bozuk veride olur (500 + log).
 
+## Görsel (Phase 7b)
+Yanıta `image` (`{ id, width, height }` ya da `null`) ve `imageAlt` eklenir.
+
 ## Kullanılan kavramlar
 - **Mapper**, **pure function**, **DRY (Don't Repeat Yourself)**, **indexed access type**.
 

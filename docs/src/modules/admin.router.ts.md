@@ -17,6 +17,9 @@ adminRouter.use(express.json({ limit: ADMIN_BODY_LIMIT }));
 ```
 Sıra önemli: oturum **önce** denetlenir. Tersi olsaydı giriş yapmamış biri 1 MB'lık gövdeler göndererek sunucuya boşuna iş yaptırabilirdi. Oturum kontrolü gövdeye bakmaz, yalnızca çereze bakar.
 
+## Dosyalar (Phase 7b)
+`/media` da bu router'a bağlıdır. `express.json()` yalnızca JSON gövdeyi okur; dosyanın gövdesini kendi route'undaki `express.raw()` okur.
+
 ## Kullanılan kavramlar
 - **Secure by default**, **Middleware Pattern**, **DoS (hizmet engelleme) önlemi**: kimliği doğrulanmamış isteğe pahalı iş yaptırmamak.
 

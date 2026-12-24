@@ -26,6 +26,9 @@ apiRouter.use(express.json({ limit: PUBLIC_BODY_LIMIT }));
 
 **Sıra önemli (Phase 5b):** Admin router'ı ilk sırada; kendi oturum kontrolünü ve 1 MB'lık gövde sınırını taşır. Ardından gelen `express.json` öteki bütün uçlara 100 KB sınırı koyar. Gövdesi zaten okunmuş bir isteği `express.json` ikinci kez okumaz; bu yüzden `/admin` altında eşleşmeyen bir istek aşağı düşse bile sorun çıkmaz.
 
+## Dosyalar (Phase 7b)
+`/media` yüklenen dosyaları herkese sunar.
+
 ## Kullanılan kavramlar
 - **Modular Monolith:** Tek uygulama, ama içi birbirinden ayrılmış özellik modüllerinden oluşur.
 - **API versioning:** `/api/v1` öneki; ileride uyumsuz bir değişiklik `/api/v2` olarak, eskisini bozmadan eklenebilir.

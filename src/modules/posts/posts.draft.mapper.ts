@@ -1,5 +1,6 @@
-import type { MockVisual, PostType, Prisma } from "../../generated/prisma/client.js";
+import { Prisma, type MockVisual, type PostType } from "../../generated/prisma/client.js";
 import { toDraftState } from "../../shared/drafts.js";
+import { readContentImage, type ContentImage } from "../../shared/image.schema.js";
 import { LOCALES, type Locale } from "../../shared/locale.js";
 import { richTextSchema } from "../../shared/richText.schema.js";
 import type { PostDraftRecord } from "./postDrafts.repository.js";
@@ -14,7 +15,7 @@ import type { PostRecord } from "./posts.repository.js";
 
 // The published rows of one post, ready for Prisma.
 export type PostRows = {
-  post: { type: PostType; cover: MockVisual };
+  post: { type: PostType; cover: MockVisual; image: ContentImage | typeof Prisma.DbNull };
   translations: Prisma.PostTranslationCreateManyPostInput[];
 };
 
@@ -27,12 +28,18 @@ const EMPTY_TRANSLATION: TranslationText = {
   author: "",
   tags: [],
   body: { type: "doc", content: [] },
+  imageAlt: "",
 };
 
 /** Draft → published rows. Only a draft that passed the publish check gets here. */
 export function toPostRows(content: PublishablePost): PostRows {
   return {
-    post: { type: toPostType(content.type), cover: content.cover },
+    post: {
+      type: toPostType(content.type),
+      // A post with a picture may have no drawing: any drawing will do as its stand-in.
+      cover: content.cover ?? "code",
+      image: content.image ?? Prisma.DbNull,
+    },
     translations: LOCALES.map((locale) => ({ locale, ...content.translations[locale] })),
   };
 }
@@ -49,6 +56,7 @@ function toTranslationText(record: PostRecord, locale: Locale): TranslationText 
     tags: row.tags,
     // The body column is plain JSON to the database; the schema gives it its type back.
     body: richTextSchema.parse(row.body),
+    imageAlt: row.imageAlt,
   };
 }
 
@@ -60,6 +68,7 @@ export function toPostDraftContent(record: PostRecord): PostDraftContent {
   return {
     type: toPostTypeName(record.type),
     cover: record.cover,
+    image: readContentImage(record.image),
     translations: { tr: toTranslationText(record, "tr"), en: toTranslationText(record, "en") },
   };
 }

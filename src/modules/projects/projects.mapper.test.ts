@@ -21,6 +21,7 @@ function translation(locale: "tr" | "en", slug: string, title: string) {
     problem: "Problem",
     solution: "Solution",
     result: "Result",
+    imageAlt: "",
   };
 }
 
@@ -58,6 +59,10 @@ function buildRecord(): ProjectRecord {
     isFeatured: true,
     sortOrder: 3,
     visual: "dashboard",
+    image: null,
+    repositoryUrl: "https://github.com/example/app",
+    liveUrl: "",
+    downloadUrl: "",
     status: "PUBLISHED",
     publishedAt: CREATED_AT,
     createdAt: CREATED_AT,

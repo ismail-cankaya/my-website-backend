@@ -18,6 +18,7 @@ function translation(locale: "tr" | "en", slug: string, title: string) {
     author: "Team",
     tags: ["web"],
     body: BODY,
+    imageAlt: "",
   };
 }
 
@@ -26,6 +27,7 @@ function buildRecord(): PostRecord {
     id: POST_ID,
     type: "NEWS",
     cover: "code",
+    image: null,
     status: "PUBLISHED",
     publishedAt: PUBLISHED_AT,
     createdAt: PUBLISHED_AT,

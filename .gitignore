@@ -164,3 +164,6 @@ src/generated/
 
 # Superpowers working files
 .superpowers/
+
+# Uploaded pictures and documents (MEDIA_DIR)
+uploads/

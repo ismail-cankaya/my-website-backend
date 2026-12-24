@@ -47,6 +47,9 @@ export const env = parseEnv(process.env);
 ```
 Test edilebilirlik için iki parça var: `parseEnv` saf bir fonksiyondur, testler ona istediği nesneyi verir. `env` ise gerçek uygulamanın kullandığı sonuçtur.
 
+## `MEDIA_DIR` (Phase 7b)
+Yüklenen dosyaların klasörü; varsayılan `uploads`.
+
 ## Kullanılan kavramlar
 - **Fail Fast (erken çökme):** Yanlış yapılandırma ilk istekte değil, açılışta yakalanır. Yarı çalışan bir sunucu, hiç açılmayan bir sunucudan daha tehlikelidir.
 - **Twelve-Factor App, "Config" ilkesi:** Ayarlar koddan ayrı, ortamda tutulur.

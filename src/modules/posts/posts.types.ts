@@ -1,4 +1,5 @@
 import type { MockVisual } from "../../generated/prisma/client.js";
+import type { ContentImage } from "../../shared/image.schema.js";
 import type { Locale } from "../../shared/locale.js";
 
 // The shapes the API answers with. They match the frontend's contract
@@ -14,6 +15,9 @@ export type PostSummary = {
   // A plain date: "2026-12-04".
   publishedAt: string;
   cover: MockVisual;
+  // Shown instead of the drawing. The files: /api/v1/media/<id>.webp and <id>-800.webp.
+  image: ContentImage | null;
+  imageAlt: string;
   slug: string;
   title: string;
   excerpt: string;
