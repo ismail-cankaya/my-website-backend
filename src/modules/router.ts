@@ -9,6 +9,7 @@ import { createContactRouter } from "./contact/contact.routes.js";
 import { healthRouter } from "./health/health.routes.js";
 import { mediaRouter } from "./media/media.routes.js";
 import { postsRouter } from "./posts/posts.routes.js";
+import { profileRouter } from "./profile/profile.routes.js";
 import { projectsRouter } from "./projects/projects.routes.js";
 
 // Public requests and sign-in never need more than this.
@@ -35,6 +36,7 @@ export function createApiRouter(): Router {
   apiRouter.use("/projects", projectsRouter);
   apiRouter.use("/posts", postsRouter);
   apiRouter.use("/media", mediaRouter);
+  apiRouter.use("/profile", profileRouter);
   apiRouter.use("/contact", createContactRouter());
   apiRouter.use("/auth", createAuthRouter());
 

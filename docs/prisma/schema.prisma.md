@@ -98,6 +98,9 @@ model Project {
 ## Phase 7c: `ContactMessage`
 İletişim formundan gelen mesajlar. `locale` yanıtın hangi dilde yazılacağını, `isRead` okunup okunmadığını söyler.
 
+## Phase 7e: profil
+`Profile` tablosu: tek satır, içerik JSON, sürüm numaralı.
+
 ## Kullanılan kavramlar
 - **Translation Table Pattern:** Dile bağlı alanlar ayrı bir `*Translation` tablosunda, dil başına bir satır.
 - **Single Table Inheritance:** Benzer türlerin tek tabloda bir tür sütunuyla tutulması.

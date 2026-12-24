@@ -83,6 +83,8 @@ Ayrıntılı sözleşme: `my-website-docs/phases/phase-5a-public-api-auth.md` (h
 | `GET /api/v1/projects/:slug?locale=tr`                                 | Slug'ı herhangi bir dilde eşleşen proje, `locale` dilinde; yoksa `404`                                               |
 | `GET /api/v1/posts?locale=tr[&type=blog\|news][&page=1][&pageSize=12]` | Yazılar en yeni önce, gövdesiz; `meta: { page, pageSize, total }`; `pageSize` en çok 50                              |
 | `GET /api/v1/posts/:slug?locale=tr`                                    | Slug'ı herhangi bir dilde eşleşen yazı, gövdesiyle; yoksa `404`                                                      |
+| `GET /api/v1/profile?locale=tr`                                        | Hakkımda sayfasının içeriği                                                                                          |
+| `POST /api/v1/contact`                                                 | İletişim formu mesajı; 15 dakikada en çok 10                                                                         |
 | `GET /api/v1/media/<id>.webp`, `<id>-800.webp`, `<id>.pdf`             | Yüklenen dosya; tarayıcı bir yıl saklar                                                                              |
 
 **Admin girişi** (oturum `session` adlı HttpOnly çerezde, 8 saat):
@@ -107,21 +109,23 @@ curl -b jar localhost:4000/api/v1/auth/me
 
 Her proje ve yazının iki kopyası vardır: **taslak** (admin'in düzenlediği, yarım olabilir) ve **yayın kopyası** (sitenin gösterdiği). Kaydetmek yalnızca taslağı değiştirir; site ancak **yayınla** ile değişir.
 
-| Uç                                                                | Ne yapar                                                                                                 |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `GET /admin/projects`                                             | Bütün projeler (taslaklar dahil), sırayla; durum ve iki başlık                                           |
-| `GET /admin/posts[?type=blog\|news][&status=…][&page][&pageSize]` | Bütün yazılar, son değişen önce; `status`: `draft`, `published`, `unpublished`; `pageSize` varsayılan 20 |
-| `POST /admin/{projects,posts}` `{ "content" }`                    | Yeni taslak, `201`; yarım olabilir                                                                       |
-| `GET /admin/{projects,posts}/:id`                                 | Taslak, içeriğiyle                                                                                       |
-| `PUT /admin/{projects,posts}/:id` `{ "version", "content" }`      | Taslağı kaydet; arada başkası kaydettiyse `409 EDIT_CONFLICT`                                            |
-| `POST /admin/{projects,posts}/:id/publish` `{ "version" }`        | Yayınla; eksik alan `400 VALIDATION_ERROR`, başka içeriğin adresi `409 SLUG_TAKEN`                       |
-| `POST /admin/{projects,posts}/:id/unpublish`                      | Siteden kaldır (satırlar ve ilk yayın tarihi durur); sitede değilse `409 NOT_PUBLISHED`                  |
-| `POST /admin/{projects,posts}/:id/discard`                        | Taslağı yayındaki hâline döndür; hiç yayınlanmadıysa `409 NEVER_PUBLISHED`                               |
-| `DELETE /admin/{projects,posts}/:id`                              | Taslağı ve yayın kopyasını sil, `204`                                                                    |
-| `PUT /admin/projects/order` `{ "ids" }`                           | Projelerin sırası (her proje tam bir kez), `204`; hemen sitede de geçerli                                |
-| `GET /admin/media`                                                | Yüklenen dosyalar, en yeni önce                                                                          |
-| `POST /admin/media?name=…` (gövde: dosyanın kendisi)              | JPEG, PNG, WebP, AVIF ya da PDF, en çok 10 MB; resimler WebP'ye çevrilir                                 |
-| `DELETE /admin/media/:id`                                         | Dosyayı sil; bir içerikte kullanılıyorsa `409 MEDIA_IN_USE`                                              |
+| Uç                                                                                   | Ne yapar                                                                                                 |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `GET /admin/projects`                                                                | Bütün projeler (taslaklar dahil), sırayla; durum ve iki başlık                                           |
+| `GET /admin/posts[?type=blog\|news][&status=…][&page][&pageSize]`                    | Bütün yazılar, son değişen önce; `status`: `draft`, `published`, `unpublished`; `pageSize` varsayılan 20 |
+| `POST /admin/{projects,posts}` `{ "content" }`                                       | Yeni taslak, `201`; yarım olabilir                                                                       |
+| `GET /admin/{projects,posts}/:id`                                                    | Taslak, içeriğiyle                                                                                       |
+| `PUT /admin/{projects,posts}/:id` `{ "version", "content" }`                         | Taslağı kaydet; arada başkası kaydettiyse `409 EDIT_CONFLICT`                                            |
+| `POST /admin/{projects,posts}/:id/publish` `{ "version" }`                           | Yayınla; eksik alan `400 VALIDATION_ERROR`, başka içeriğin adresi `409 SLUG_TAKEN`                       |
+| `POST /admin/{projects,posts}/:id/unpublish`                                         | Siteden kaldır (satırlar ve ilk yayın tarihi durur); sitede değilse `409 NOT_PUBLISHED`                  |
+| `POST /admin/{projects,posts}/:id/discard`                                           | Taslağı yayındaki hâline döndür; hiç yayınlanmadıysa `409 NEVER_PUBLISHED`                               |
+| `DELETE /admin/{projects,posts}/:id`                                                 | Taslağı ve yayın kopyasını sil, `204`                                                                    |
+| `PUT /admin/projects/order` `{ "ids" }`                                              | Projelerin sırası (her proje tam bir kez), `204`; hemen sitede de geçerli                                |
+| `GET /admin/media`                                                                   | Yüklenen dosyalar, en yeni önce                                                                          |
+| `POST /admin/media?name=…` (gövde: dosyanın kendisi)                                 | JPEG, PNG, WebP, AVIF ya da PDF, en çok 10 MB; resimler WebP'ye çevrilir                                 |
+| `GET /admin/messages?page=`, `PUT /admin/messages/:id`, `DELETE /admin/messages/:id` | İletişim formundan gelen mesajlar: oku, okundu işaretle, sil                                             |
+| `GET /admin/profile`, `PUT /admin/profile`                                           | Profil: hakkımda, özgeçmiş, bağlantılar (kaydedilen yayındadır)                                          |
+| `DELETE /admin/media/:id`                                                            | Dosyayı sil; bir içerikte kullanılıyorsa `409 MEDIA_IN_USE`                                              |
 
 Taslağın durumu: `draft` (hiç yayınlanmadı), `published` (sitede), `unpublished` (kaldırıldı); `hasUnpublishedChanges` yayınlanmamış değişiklik olup olmadığını söyler.
 

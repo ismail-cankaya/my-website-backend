@@ -18,6 +18,9 @@ await prisma.$executeRaw`TRUNCATE TABLE "ProjectDraft", "PostDraft", "Project", 
 ## Phase 7c
 `ContactMessage` tablosu da boşaltılır.
 
+## Phase 7e: profil
+`Profile` tablosu da boşaltılır.
+
 ## Kullanılan kavramlar
 - **Test isolation:** Her testin bağımsız, temiz bir durumdan başlaması.
 - **Raw SQL:** ORM'in karşılamadığı (ya da yavaş kaldığı) işler için doğrudan SQL.

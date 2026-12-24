@@ -4,6 +4,7 @@ import { requireAuth } from "./auth/requireAuth.js";
 import { messagesAdminRouter } from "./contact/contact.admin.routes.js";
 import { mediaAdminRouter } from "./media/media.admin.routes.js";
 import { postsAdminRouter } from "./posts/posts.admin.routes.js";
+import { profileAdminRouter } from "./profile/profile.admin.routes.js";
 import { projectsAdminRouter } from "./projects/projects.admin.routes.js";
 
 // A post's body in two languages can pass 100 KB; admin requests may carry up to 1 MB.
@@ -25,6 +26,7 @@ export function createAdminRouter(): Router {
   adminRouter.use("/posts", postsAdminRouter);
   adminRouter.use("/media", mediaAdminRouter);
   adminRouter.use("/messages", messagesAdminRouter);
+  adminRouter.use("/profile", profileAdminRouter);
 
   return adminRouter;
 }
