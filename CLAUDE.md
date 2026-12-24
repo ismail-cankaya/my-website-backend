@@ -3,13 +3,14 @@
 Bu kurallar üç repo için de geçerlidir: `my-website-frontend`, `my-website-backend`, `my-website-docs`.
 
 ## Proje
-Kurumsal bir **teknoloji şirketi** sitesi: geliştirilen projelerin tanıtımı, blog ve haber yazıları. Blog sitesi değil, kurumsal site.
-Site ve şirket adı henüz belli değil; marka bilgileri tek bir yapılandırma dosyasında tutulur.
+İsmail Çankaya'nın **kişisel sitesi**: geliştirdiği projeler, hakkında ve blog yazıları (`my-website-docs/decisions/007-personal-site.md`).
+Dil birinci tekil kişidir ("ben"). Uydurma bilgi yazılmaz: rakamlar içerikten hesaplanır, doldurulmayan bilgi gösterilmez.
+Ad ve site adresi tek bir yapılandırma dosyasındadır; diğer kişisel bilgiler panelden (Hakkımda) düzenlenir.
 
 ## Tasarım
 - "Yapay zekâ ile üretilmiş" görünüm yok. Referans: Apple.
 - Bol boşluk, güçlü tipografi, sade renk paleti, ölçülü ve akıcı geçişler.
-- Ton: kurumsal teknoloji şirketi. Güven veren, ciddi, sade.
+- Ton: profesyonel ve kişisel. Güven veren, sade, abartısız.
 - **Sade ama monoton değil:** kaydırmaya tepki veren, katmanlı, akıcı geçişler (Apple ürün sayfaları gibi). Ayrıntı: `my-website-docs/phases/phase-1-design-system.md`.
 - Renk paleti: Gece laciverti + Kobalt (`my-website-docs/decisions/002-color-palette.md`). Kobalt yalnızca butonlarda ve bağlantı/vurgu metinlerinde. Saf beyaz `#FFFFFF` kullanılmaz.
 - Sayfa temaları (`my-website-docs/decisions/005-page-themes.md`): tanıtım sayfaları lacivert zemin (`navy`), blog/haber yazı detayı ve admin açık kum zemin (`sand`). Bir sayfanın içinde zemin değişmez; farklı tonlar yalnızca yuvarlak köşeli panel olarak gelir.
