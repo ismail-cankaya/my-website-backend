@@ -49,6 +49,7 @@ PostgreSQL bilgisayarda 5432'de zaten kurulu olabileceği için Docker'daki veri
 | `npm run db:migrate`                                     | Şema değişikliğinden migration üretir, uygular, istemciyi üretir                                                 |
 | `npm run db:generate`                                    | Yalnızca Prisma istemcisini üretir (`src/generated/prisma`)                                                      |
 | `npm run db:seed`                                        | Örnek içeriği yazar; tekrar çalıştırılabilir                                                                     |
+| `npm run content:import -- --email …`                    | Gerçek projeleri (DavetKart, Remote Control, Araba Fiyat Takip) ekleyip yayınlar; panelde olanlara dokunmaz      |
 | `npm run db:reset`                                       | Veritabanını sıfırlar, migration'ları ve seed'i yeniden uygular                                                  |
 | `npm run admin:create -- --email … --name "…"`           | Admin hesabı açar; şifre ekrana yazılmadan iki kez sorulur (en az 12 karakter)                                   |
 | `npm run admin:password -- --email …`                    | Admin şifresini değiştirir; eski oturumlar hemen düşer                                                           |
