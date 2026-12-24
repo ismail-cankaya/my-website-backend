@@ -26,6 +26,9 @@ legacyHeaders: false,
 ```
 Yanıta standart taslağındaki `RateLimit` / `RateLimit-Policy` başlıkları eklenir (kaç deneme kaldı); eski `X-RateLimit-*` başlıkları eklenmez.
 
+## Phase 7c: iki sınır
+Ortak ayarlar `createRateLimit` içindedir. `createLoginRateLimit` 5 başarısız girişi, `createContactRateLimit` 15 dakikada 10 iletişim mesajını geçirir. `xForwardedForHeader` uyarısı kapalıdır: site ziyaretçinin adresini vekil sunucuya güvenilmeyen yerel kurulumda da iletir, Express orada başlığı zaten yok sayar.
+
 ## Kullanılan kavramlar
 - **Rate limiting**, **brute force**, **fixed window (sabit pencere):** Sayaç belli aralıklarla sıfırlanır.
 

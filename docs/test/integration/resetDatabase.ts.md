@@ -15,6 +15,9 @@ await prisma.$executeRaw`TRUNCATE TABLE "ProjectDraft", "PostDraft", "Project", 
 - Tablo adları çift tırnaklı: Prisma tabloları `Project` gibi büyük harfle oluşturur ve PostgreSQL tırnaksız adları küçük harfe çevirir.
 - `$executeRaw` bir **tagged template**'tir. İçine `${...}` ile değer konsaydı Prisma onu güvenli bir parametreye çevirirdi; burada değişken yok, komut sabittir.
 
+## Phase 7c
+`ContactMessage` tablosu da boşaltılır.
+
 ## Kullanılan kavramlar
 - **Test isolation:** Her testin bağımsız, temiz bir durumdan başlaması.
 - **Raw SQL:** ORM'in karşılamadığı (ya da yavaş kaldığı) işler için doğrudan SQL.

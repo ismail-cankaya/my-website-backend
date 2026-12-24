@@ -20,6 +20,9 @@ Sıra önemli: oturum **önce** denetlenir. Tersi olsaydı giriş yapmamış bir
 ## Dosyalar (Phase 7b)
 `/media` da bu router'a bağlıdır. `express.json()` yalnızca JSON gövdeyi okur; dosyanın gövdesini kendi route'undaki `express.raw()` okur.
 
+## Phase 7c
+`/messages` gelen kutusu eklendi.
+
 ## Kullanılan kavramlar
 - **Secure by default**, **Middleware Pattern**, **DoS (hizmet engelleme) önlemi**: kimliği doğrulanmamış isteğe pahalı iş yaptırmamak.
 

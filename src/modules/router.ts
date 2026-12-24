@@ -5,6 +5,7 @@ import { createRequireSameOrigin } from "../shared/middleware/requireSameOrigin.
 import { createAdminRouter } from "./admin.router.js";
 
 import { createAuthRouter } from "./auth/auth.routes.js";
+import { createContactRouter } from "./contact/contact.routes.js";
 import { healthRouter } from "./health/health.routes.js";
 import { mediaRouter } from "./media/media.routes.js";
 import { postsRouter } from "./posts/posts.routes.js";
@@ -34,6 +35,7 @@ export function createApiRouter(): Router {
   apiRouter.use("/projects", projectsRouter);
   apiRouter.use("/posts", postsRouter);
   apiRouter.use("/media", mediaRouter);
+  apiRouter.use("/contact", createContactRouter());
   apiRouter.use("/auth", createAuthRouter());
 
   return apiRouter;

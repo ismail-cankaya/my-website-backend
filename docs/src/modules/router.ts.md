@@ -29,6 +29,9 @@ apiRouter.use(express.json({ limit: PUBLIC_BODY_LIMIT }));
 ## Dosyalar (Phase 7b)
 `/media` yüklenen dosyaları herkese sunar.
 
+## Phase 7c
+`/contact` ucu eklendi.
+
 ## Kullanılan kavramlar
 - **Modular Monolith:** Tek uygulama, ama içi birbirinden ayrılmış özellik modüllerinden oluşur.
 - **API versioning:** `/api/v1` öneki; ileride uyumsuz bir değişiklik `/api/v2` olarak, eskisini bozmadan eklenebilir.

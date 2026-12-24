@@ -95,6 +95,9 @@ model Project {
 ## Görseller (Phase 7b)
 `Media` yüklenen dosyaların kaydıdır; dosyanın kendisi disktedir. `Project` ve `Post`'taki `image` JSON sütunu görselin kimliğini ve ölçüsünü tutar. `Project` ayrıca `repositoryUrl`, `liveUrl` ve `downloadUrl` taşır.
 
+## Phase 7c: `ContactMessage`
+İletişim formundan gelen mesajlar. `locale` yanıtın hangi dilde yazılacağını, `isRead` okunup okunmadığını söyler.
+
 ## Kullanılan kavramlar
 - **Translation Table Pattern:** Dile bağlı alanlar ayrı bir `*Translation` tablosunda, dil başına bir satır.
 - **Single Table Inheritance:** Benzer türlerin tek tabloda bir tür sütunuyla tutulması.

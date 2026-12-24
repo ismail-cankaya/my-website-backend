@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+// An empty line in .env (SMTP_URL=) means "not set".
+function optional<Schema extends z.ZodType>(schema: Schema) {
+  return z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
@@ -10,6 +15,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32),
   // The folder uploaded pictures and documents are kept in. Back it up with the database.
   MEDIA_DIR: z.string().min(1).default("uploads"),
+  // Both set: every contact message is also sent to this address by e-mail.
+  // SMTP_URL: smtps://user:password@mail.example.com
+  SMTP_URL: optional(z.url({ protocol: /^smtps?$/ })),
+  CONTACT_NOTIFY_EMAIL: optional(z.email()),
   // How many proxy servers stand in front of the API and may be trusted to
   // report the visitor's address (X-Forwarded-For). 0 locally (Phase 6).
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
