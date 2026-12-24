@@ -31,6 +31,7 @@ export async function isMediaInUse(id: string): Promise<boolean> {
         OR EXISTS (SELECT 1 FROM "PostDraft" WHERE content::text LIKE ${pattern})
         OR EXISTS (SELECT 1 FROM "Project" WHERE image::text LIKE ${pattern})
         OR EXISTS (SELECT 1 FROM "Post" WHERE image::text LIKE ${pattern})
+        OR EXISTS (SELECT 1 FROM "Profile" WHERE content::text LIKE ${pattern})
         OR EXISTS (SELECT 1 FROM "PostTranslation" WHERE body::text LIKE ${pattern})
         AS used`;
   return row.used;

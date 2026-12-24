@@ -5,6 +5,9 @@
 ## Ne işe yarar?
 Dosya kimlikleri içeriğin JSON'unda durduğu için kullanım, JSON metninde kimlik aranarak bulunur.
 
+## Phase 7e: profil
+Profil fotoğrafı ve CV de "kullanımda" sayılır, silinemez.
+
 ## Kullanılan kavramlar
 - **Tagged template sorgu:** `$queryRaw` içindeki `${pattern}` metne eklenmez, parametre olarak gönderilir; SQL injection olmaz.
 

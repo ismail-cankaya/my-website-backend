@@ -201,6 +201,15 @@ model ContactMessage {
   @@index([createdAt])
 }
 
+// The person behind the site (about page, CV, links). One row, id 1; saved is live.
+// The shape of `content` is checked in code (profile.content.schema.ts).
+model Profile {
+  id        Int      @id @default(1)
+  content   Json
+  version   Int      @default(1) // goes up on every save, like a draft's
+  updatedAt DateTime @updatedAt
+}
+
 // An admin who can sign in to the panel. Accounts are opened from the command
 // line (npm run admin:create); there is no sign-up page (Phase 5a, Decision 2).
 model User {

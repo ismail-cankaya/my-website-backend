@@ -23,6 +23,9 @@ Sıra önemli: oturum **önce** denetlenir. Tersi olsaydı giriş yapmamış bir
 ## Phase 7c
 `/messages` gelen kutusu eklendi.
 
+## Phase 7e: profil
+`/profile` panel uçları eklendi.
+
 ## Kullanılan kavramlar
 - **Secure by default**, **Middleware Pattern**, **DoS (hizmet engelleme) önlemi**: kimliği doğrulanmamış isteğe pahalı iş yaptırmamak.
 
