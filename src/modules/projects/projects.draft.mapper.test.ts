@@ -25,6 +25,7 @@ function translation(slug: string, title: string) {
     problem: "Problem",
     solution: "Solution",
     result: "Result",
+    imageAlt: "",
   };
 }
 
@@ -33,6 +34,8 @@ const CONTENT: ProjectDraftContent = {
   technologies: ["Next.js", "PostgreSQL"],
   isFeatured: true,
   visual: "dashboard",
+  image: null,
+  links: { repository: "", live: "", download: "" },
   translations: {
     tr: translation("gorev-takibi", "Görev Takibi"),
     en: translation("task-tracker", "Task Tracker"),
@@ -49,6 +52,8 @@ function toRecord(rows: ProjectRows): ProjectRecord {
   return {
     id: ID,
     ...rows.project,
+    // The rows say Prisma.DbNull; read back from the database it is null.
+    image: null,
     sortOrder: 1,
     status: "PUBLISHED",
     publishedAt: new Date("2026-12-04T00:00:00Z"),
@@ -58,6 +63,7 @@ function toRecord(rows: ProjectRows): ProjectRecord {
       id: `t-${row.locale}`,
       projectId: ID,
       ...row,
+      imageAlt: row.imageAlt ?? "",
     })),
     metrics: rows.metrics.map((metric, index) => ({
       id: `m-${index}`,

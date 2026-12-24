@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { Prisma } from "../../generated/prisma/client.js";
 import type { PostDraftRecord } from "./postDrafts.repository.js";
 import {
   toAdminPost,
@@ -20,6 +21,7 @@ function translation(slug: string, title: string) {
     excerpt: "Excerpt",
     author: "Team",
     tags: ["Next.js"],
+    imageAlt: "",
     body: {
       type: "doc" as const,
       content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: title }] }],
@@ -30,6 +32,7 @@ function translation(slug: string, title: string) {
 const CONTENT: PostDraftContent = {
   type: "news",
   cover: "chart",
+  image: null,
   translations: {
     tr: translation("yeni-ofis", "Yeni Ofis"),
     en: translation("new-office", "New Office"),
@@ -41,6 +44,8 @@ function toRecord(rows: PostRows): PostRecord {
   return {
     id: ID,
     ...rows.post,
+    // The rows say Prisma.DbNull; read back from the database it is null.
+    image: null,
     status: "PUBLISHED",
     publishedAt: new Date("2026-12-04T00:00:00Z"),
     createdAt: new Date(),
@@ -49,6 +54,7 @@ function toRecord(rows: PostRows): PostRecord {
       id: `t-${row.locale}`,
       postId: ID,
       ...row,
+      imageAlt: row.imageAlt ?? "",
       tags: row.tags as string[],
       body: row.body as PostRecord["translations"][number]["body"],
     })),
@@ -74,7 +80,7 @@ describe("post draft mapper", () => {
   it("round-trips through the published rows", () => {
     const rows = toPostRows(postPublishSchema.parse(CONTENT));
 
-    expect(rows.post).toEqual({ type: "NEWS", cover: "chart" });
+    expect(rows.post).toEqual({ type: "NEWS", cover: "chart", image: Prisma.DbNull });
     expect(toPostDraftContent(toRecord(rows))).toEqual(CONTENT);
   });
 
@@ -89,6 +95,7 @@ describe("post draft mapper", () => {
       author: "",
       tags: [],
       body: { type: "doc", content: [] },
+      imageAlt: "",
     });
   });
 

@@ -20,6 +20,9 @@ decimals?: number;
 
 `visual` ve `format` tipleri Prisma'nın şemadan ürettiği enum'lardan gelir (`MockVisual`, `MetricFormat`). Şemaya yeni bir değer eklenince bu tipler kendiliğinden güncellenir.
 
+## Görsel (Phase 7b)
+`image` varsa çizim yerine gösterilir; dosyalar `/api/v1/media/<id>.webp` ve `<id>-800.webp` adresindedir.
+
 ## Kullanılan kavramlar
 - **DTO (Data Transfer Object):** Dışarıya verilen verinin, veritabanındaki şekilden ayrı tanımlanmış şekli.
 - **API contract (API sözleşmesi):** İstemci ile sunucunun üzerinde anlaştığı veri biçimi.

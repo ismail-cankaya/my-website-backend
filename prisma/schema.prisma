@@ -26,13 +26,18 @@ enum PostType {
   NEWS
 }
 
-// Placeholder pictures until real images arrive in Phase 6.
+// Ready-made drawings, shown when a project or post has no picture of its own.
 enum MockVisual {
   dashboard
   list
   grid
   code
   chart
+}
+
+enum MediaKind {
+  IMAGE
+  DOCUMENT
 }
 
 enum MetricFormat {
@@ -59,19 +64,24 @@ model ProjectDraft {
 
 // The published copy: what the site shows. Written only by "publish".
 model Project {
-  id           String               @id @db.Uuid // the id of its draft
-  draft        ProjectDraft         @relation(fields: [id], references: [id], onDelete: Cascade)
-  year         Int
-  technologies String[]
-  isFeatured   Boolean              @default(false)
-  sortOrder    Int
-  visual       MockVisual
-  status       ContentStatus        @default(DRAFT)
-  publishedAt  DateTime?
-  createdAt    DateTime             @default(now())
-  updatedAt    DateTime             @updatedAt
-  translations ProjectTranslation[]
-  metrics      ProjectMetric[]
+  id            String               @id @db.Uuid // the id of its draft
+  draft         ProjectDraft         @relation(fields: [id], references: [id], onDelete: Cascade)
+  year          Int
+  technologies  String[]
+  isFeatured    Boolean              @default(false)
+  sortOrder     Int
+  visual        MockVisual
+  image         Json? // { id, width, height } of a Media row; shown instead of the drawing
+  // Full https addresses; empty when there is none.
+  repositoryUrl String               @default("")
+  liveUrl       String               @default("")
+  downloadUrl   String               @default("")
+  status        ContentStatus        @default(DRAFT)
+  publishedAt   DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  translations  ProjectTranslation[]
+  metrics       ProjectMetric[]
 }
 
 model ProjectTranslation {
@@ -88,6 +98,7 @@ model ProjectTranslation {
   problem   String
   solution  String
   result    String
+  imageAlt  String  @default("") // describes the picture to screen readers
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, locale]) // one translation per language
@@ -138,6 +149,7 @@ model Post {
   draft        PostDraft         @relation(fields: [id], references: [id], onDelete: Cascade)
   type         PostType
   cover        MockVisual
+  image        Json? // { id, width, height } of a Media row; shown instead of the drawing
   status       ContentStatus     @default(DRAFT)
   publishedAt  DateTime?
   createdAt    DateTime          @default(now())
@@ -148,19 +160,31 @@ model Post {
 }
 
 model PostTranslation {
-  id      String   @id @default(uuid(7)) @db.Uuid
-  postId  String   @db.Uuid
-  locale  Locale
-  slug    String
-  title   String
-  excerpt String
-  author  String
-  tags    String[]
-  body    Json // Tiptap document (Phase 3b, Decision 1)
-  post    Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  id       String   @id @default(uuid(7)) @db.Uuid
+  postId   String   @db.Uuid
+  locale   Locale
+  slug     String
+  title    String
+  excerpt  String
+  author   String
+  tags     String[]
+  imageAlt String   @default("") // describes the cover to screen readers
+  body     Json // Tiptap document (Phase 3b, Decision 1)
+  post     Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@unique([postId, locale])
   @@unique([locale, slug]) // blog and news share one address space
+}
+
+// An uploaded file. The bytes are on the server's disk (MEDIA_DIR), named by the id.
+model Media {
+  id        String    @id @db.Uuid
+  kind      MediaKind
+  name      String // the file's name on the admin's computer
+  width     Int? // pictures only, in pixels
+  height    Int?
+  byteSize  Int
+  createdAt DateTime  @default(now())
 }
 
 // An admin who can sign in to the panel. Accounts are opened from the command

@@ -35,6 +35,9 @@ export function readPostDraftContent(content: unknown): PostDraftContent {
 ```
 Kayıtlı bir taslak şemaya uymuyorsa bu bir hatadır (biri veritabanını elle değiştirmiş ya da şema uyumsuz değişmiş). `parse` hata fırlatır; istek `500` ile biter ve log'a düşer. Bozuk veriyi panele göndermekten iyidir.
 
+## Görsel (Phase 7b)
+Görsel, yayın satırına `image` JSON sütunu olarak yazılır (`Prisma.DbNull` = boş). Çizim seçilmemişse yedek bir çizim yazılır, çünkü `cover` sütunu boş olamaz.
+
 ## Kullanılan kavramlar
 - **Mapper Pattern**, **round trip** (taslak → satırlar → taslak aynı kalır), **runtime validation**.
 

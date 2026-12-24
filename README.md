@@ -32,6 +32,8 @@ PostgreSQL bilgisayarda 5432'de zaten kurulu olabileceği için Docker'daki veri
 
 `TRUST_PROXY` (varsayılan `0`): API'nin önünde kaç vekil sunucu (proxy) olduğunu söyler; giriş hız sınırı ziyaretçinin IP'sini `X-Forwarded-For`'dan bu sayıya göre okur. Yerelde `0`. Panel API'ye sitenin adresinden ulaşır (Next.js `rewrites`); Next.js bu başlığı eklemediği için o yoldan gelen bütün girişler tek IP sayılır. Canlıda (Phase 9) önündeki sunucu `/api/v1`'i doğrudan bu API'ye yönlendirmeli ve `X-Forwarded-For` eklemelidir.
 
+`MEDIA_DIR` (varsayılan `uploads`): panelden yüklenen görsellerin ve PDF'lerin klasörü. Veritabanıyla birlikte yedeklenir.
+
 ## Komutlar
 
 | Komut                                                    | Ne yapar                                                                                                         |
@@ -81,6 +83,7 @@ Ayrıntılı sözleşme: `my-website-docs/phases/phase-5a-public-api-auth.md` (h
 | `GET /api/v1/projects/:slug?locale=tr`                                 | Slug'ı herhangi bir dilde eşleşen proje, `locale` dilinde; yoksa `404`                                               |
 | `GET /api/v1/posts?locale=tr[&type=blog\|news][&page=1][&pageSize=12]` | Yazılar en yeni önce, gövdesiz; `meta: { page, pageSize, total }`; `pageSize` en çok 50                              |
 | `GET /api/v1/posts/:slug?locale=tr`                                    | Slug'ı herhangi bir dilde eşleşen yazı, gövdesiyle; yoksa `404`                                                      |
+| `GET /api/v1/media/<id>.webp`, `<id>-800.webp`, `<id>.pdf`             | Yüklenen dosya; tarayıcı bir yıl saklar                                                                              |
 
 **Admin girişi** (oturum `session` adlı HttpOnly çerezde, 8 saat):
 
@@ -116,6 +119,9 @@ Her proje ve yazının iki kopyası vardır: **taslak** (admin'in düzenlediği,
 | `POST /admin/{projects,posts}/:id/discard`                        | Taslağı yayındaki hâline döndür; hiç yayınlanmadıysa `409 NEVER_PUBLISHED`                               |
 | `DELETE /admin/{projects,posts}/:id`                              | Taslağı ve yayın kopyasını sil, `204`                                                                    |
 | `PUT /admin/projects/order` `{ "ids" }`                           | Projelerin sırası (her proje tam bir kez), `204`; hemen sitede de geçerli                                |
+| `GET /admin/media`                                                | Yüklenen dosyalar, en yeni önce                                                                          |
+| `POST /admin/media?name=…` (gövde: dosyanın kendisi)              | JPEG, PNG, WebP, AVIF ya da PDF, en çok 10 MB; resimler WebP'ye çevrilir                                 |
+| `DELETE /admin/media/:id`                                         | Dosyayı sil; bir içerikte kullanılıyorsa `409 MEDIA_IN_USE`                                              |
 
 Taslağın durumu: `draft` (hiç yayınlanmadı), `published` (sitede), `unpublished` (kaldırıldı); `hasUnpublishedChanges` yayınlanmamış değişiklik olup olmadığını söyler.
 

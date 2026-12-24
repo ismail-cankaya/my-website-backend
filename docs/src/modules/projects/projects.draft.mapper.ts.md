@@ -41,6 +41,9 @@ return { ...toDraftState(record), sortOrder: record.sortOrder, content: readProj
 ```
 Durum bilgisi (`status`, `version`, `updatedBy`…) projeler ve yazılar için ortak (`src/shared/drafts.ts`); bu dosya yalnızca projeye özgü alanları ekler. Liste özeti içeriğin tamamını değil, iki dilin başlığını taşır.
 
+## Görsel (Phase 7b)
+Görsel, yayın satırına `image` JSON sütunu olarak yazılır (`Prisma.DbNull` = boş). Çizim seçilmemişse yedek bir çizim yazılır, çünkü `visual` sütunu boş olamaz.
+
 ## Kullanılan kavramlar
 - **Mapper / DTO**, **pure function**, **type-driven design**, **nested create**.
 

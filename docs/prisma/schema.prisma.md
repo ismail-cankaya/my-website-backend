@@ -92,6 +92,9 @@ model Project {
 - `updatedBy`: son kaydeden admin. Admin silinirse alan boşalır (`onDelete: SetNull`), taslak kalır.
 - `ProjectDraft.sortOrder` sıralamanın asıl yeri; sıralama yayın beklemeden hem taslağa hem yayın kopyasına yazılır.
 
+## Görseller (Phase 7b)
+`Media` yüklenen dosyaların kaydıdır; dosyanın kendisi disktedir. `Project` ve `Post`'taki `image` JSON sütunu görselin kimliğini ve ölçüsünü tutar. `Project` ayrıca `repositoryUrl`, `liveUrl` ve `downloadUrl` taşır.
+
 ## Kullanılan kavramlar
 - **Translation Table Pattern:** Dile bağlı alanlar ayrı bir `*Translation` tablosunda, dil başına bir satır.
 - **Single Table Inheritance:** Benzer türlerin tek tabloda bir tür sütunuyla tutulması.

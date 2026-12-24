@@ -31,6 +31,9 @@ export type PageMeta = { page: number; pageSize: number; total: number };
 ```
 Liste yanıtındaki `meta` alanı (`architecture.md` → yanıt biçimi). Toplam sayfa sayısı `Math.ceil(total / pageSize)` ile bulunur.
 
+## Görsel (Phase 7b)
+`image` varsa çizim yerine gösterilir; dosyalar `/api/v1/media/<id>.webp` ve `<id>-800.webp` adresindedir.
+
 ## Kullanılan kavramlar
 - **DTO / API contract:** Dışarıya verilen şeklin ayrıca tanımlanması.
 - **Intersection type:** İki tipin alanlarını birleştirmek.

@@ -103,4 +103,29 @@ describe("projectPublishSchema", () => {
 
     expect(publishErrorPaths(content)).toEqual(["metrics.0.value", "metrics.0.label.tr"]);
   });
+
+  it("accepts a picture in place of the drawing", () => {
+    const image = { id: "0193a000-0000-7000-8000-000000000001", width: 1600, height: 900 };
+    const content = { ...completeContent(), visual: null, image };
+
+    expect(projectPublishSchema.safeParse(content).success).toBe(true);
+  });
+
+  it("reads a draft saved before pictures and links existed", () => {
+    const content = projectDraftContentSchema.parse(completeContent());
+
+    expect(content.image).toBeNull();
+    expect(content.links).toEqual({ repository: "", live: "", download: "" });
+    expect(content.translations.tr.imageAlt).toBe("");
+  });
+
+  it.each(["http://example.com", "javascript:alert(1)", "example.com"])(
+    "refuses to publish the link %s",
+    (live) => {
+      const links = { repository: "", live, download: "" };
+      const result = projectPublishSchema.safeParse({ ...completeContent(), links });
+
+      expect(result.error?.issues[0]?.path).toEqual(["links", "live"]);
+    },
+  );
 });

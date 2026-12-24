@@ -35,6 +35,7 @@ function translation(slug: string) {
     excerpt: "Excerpt",
     author: "Team",
     tags: [],
+    imageAlt: "",
     body: {
       type: "doc" as const,
       content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: "Hi" }] }],
@@ -46,6 +47,7 @@ function translation(slug: string) {
 const CONTENT: PostDraftContent = {
   type: "blog",
   cover: "code",
+  image: null,
   translations: { tr: translation("x"), en: translation("y") },
 };
 

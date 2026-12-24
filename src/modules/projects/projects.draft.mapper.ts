@@ -1,5 +1,6 @@
-import type { MockVisual, Prisma } from "../../generated/prisma/client.js";
+import { Prisma, type MockVisual } from "../../generated/prisma/client.js";
 import { toDraftState } from "../../shared/drafts.js";
+import { readContentImage, type ContentImage } from "../../shared/image.schema.js";
 import { LOCALES, type Locale } from "../../shared/locale.js";
 import type { ProjectDraftRecord } from "./projectDrafts.repository.js";
 import type { AdminProject, AdminProjectSummary } from "./projects.admin.types.js";
@@ -8,12 +9,22 @@ import {
   type ProjectDraftContent,
   type PublishableProject,
 } from "./projects.draft.schema.js";
+import { toProjectLinks } from "./projects.mapper.js";
 import type { ProjectRecord } from "./projects.repository.js";
 
 // The published rows of one project, ready for Prisma: the project's own
 // columns, one translation row per language, and the metrics in order.
 export type ProjectRows = {
-  project: { year: number; technologies: string[]; isFeatured: boolean; visual: MockVisual };
+  project: {
+    year: number;
+    technologies: string[];
+    isFeatured: boolean;
+    visual: MockVisual;
+    image: ContentImage | typeof Prisma.DbNull;
+    repositoryUrl: string;
+    liveUrl: string;
+    downloadUrl: string;
+  };
   translations: Prisma.ProjectTranslationCreateManyProjectInput[];
   metrics: Prisma.ProjectMetricCreateWithoutProjectInput[];
 };
@@ -31,6 +42,7 @@ const EMPTY_TRANSLATION: TranslationText = {
   problem: "",
   solution: "",
   result: "",
+  imageAlt: "",
 };
 
 /** Draft → published rows. Only a draft that passed the publish check gets here. */
@@ -40,7 +52,12 @@ export function toProjectRows(content: PublishableProject): ProjectRows {
       year: content.year,
       technologies: content.technologies,
       isFeatured: content.isFeatured,
-      visual: content.visual,
+      // A project with a picture may have no drawing: any drawing will do as its stand-in.
+      visual: content.visual ?? "dashboard",
+      image: content.image ?? Prisma.DbNull,
+      repositoryUrl: content.links.repository,
+      liveUrl: content.links.live,
+      downloadUrl: content.links.download,
     },
     translations: LOCALES.map((locale) => ({ locale, ...content.translations[locale] })),
     metrics: content.metrics.map((metric, index) => ({
@@ -59,9 +76,19 @@ function toTranslationText(record: ProjectRecord, locale: Locale): TranslationTe
   const row = record.translations.find((translation) => translation.locale === locale);
   if (!row) return EMPTY_TRANSLATION;
 
-  const { slug, title, category, headline, summary, platform, role, problem, solution, result } =
-    row;
-  return { slug, title, category, headline, summary, platform, role, problem, solution, result };
+  return {
+    slug: row.slug,
+    title: row.title,
+    category: row.category,
+    headline: row.headline,
+    summary: row.summary,
+    platform: row.platform,
+    role: row.role,
+    problem: row.problem,
+    solution: row.solution,
+    result: row.result,
+    imageAlt: row.imageAlt,
+  };
 }
 
 function labelIn(metric: ProjectRecord["metrics"][number], locale: Locale): string {
@@ -79,6 +106,8 @@ export function toProjectDraftContent(record: ProjectRecord): ProjectDraftConten
     technologies: record.technologies,
     isFeatured: record.isFeatured,
     visual: record.visual,
+    image: readContentImage(record.image),
+    links: toProjectLinks(record),
     translations: { tr: toTranslationText(record, "tr"), en: toTranslationText(record, "en") },
     metrics: record.metrics.map((metric) => ({
       value: metric.value,

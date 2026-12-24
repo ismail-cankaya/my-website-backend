@@ -26,6 +26,9 @@ Veritabanında "ondalık yok" `null`'dır; frontend'de ise alan hiç yoktur. Ala
 
 Dönen nesne alan alan yazılır (`id: record.id, …`). `...record` ile kopyalamak daha kısa olurdu ama `status`, `createdAt` gibi iç alanları da dışarı sızdırırdı. Açık liste, dışarıya yalnızca sözleşmedeki alanların çıktığını garanti eder.
 
+## Görsel (Phase 7b)
+Yanıta `image` (`{ id, width, height }` ya da `null`) ve `imageAlt` eklenir. `toProjectLinks` üç bağlantı sütununu `links` nesnesine çevirir.
+
 ## Kullanılan kavramlar
 - **Mapper / DTO mapping:** İç veri modelini dış sözleşmeye çevirmek.
 - **Pure function (saf fonksiyon):** Yan etkisi olmayan, aynı girdiye aynı çıktıyı veren fonksiyon.

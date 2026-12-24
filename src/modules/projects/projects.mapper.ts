@@ -1,4 +1,6 @@
+import { readContentImage } from "../../shared/image.schema.js";
 import type { Locale } from "../../shared/locale.js";
+import type { ProjectLinks } from "./projects.draft.schema.js";
 import type { ProjectRecord } from "./projects.repository.js";
 import type { LocalizedProject, ProjectMetricView } from "./projects.types.js";
 
@@ -26,6 +28,12 @@ function toMetricView(metric: ProjectRecord["metrics"][number], locale: Locale):
   return view;
 }
 
+type LinkColumns = Pick<ProjectRecord, "repositoryUrl" | "liveUrl" | "downloadUrl">;
+
+export function toProjectLinks(record: LinkColumns): ProjectLinks {
+  return { repository: record.repositoryUrl, live: record.liveUrl, download: record.downloadUrl };
+}
+
 /** Turns a database row into the frontend's LocalizedProject, in one language. */
 export function toLocalizedProject(record: ProjectRecord, locale: Locale): LocalizedProject {
   const owner = `Project ${record.id}`;
@@ -38,6 +46,9 @@ export function toLocalizedProject(record: ProjectRecord, locale: Locale): Local
     isFeatured: record.isFeatured,
     order: record.sortOrder,
     visual: record.visual,
+    image: readContentImage(record.image),
+    imageAlt: translation.imageAlt,
+    links: toProjectLinks(record),
     slug: translation.slug,
     title: translation.title,
     category: translation.category,

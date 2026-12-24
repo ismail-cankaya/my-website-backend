@@ -48,6 +48,9 @@ export function isBlankRichText(body: RichText): boolean
 ```
 Yayında gövde boş olamaz. "Boş" = görünür metin yok **ve** görsel yok: boş editörün ürettiği `[{ type: "paragraph" }]` de, yalnızca boşluktan oluşan metin de boştur. `switch` bütün blok türlerini sayar; TypeScript yeni bir tür eklenip burası unutulursa uyarır (**exhaustive switch**).
 
+## Yüklenen görsel (Phase 7b)
+`figure` düğümü isteğe bağlı `image` ve `alt` taşır. Görsel yoksa alanlar hiç yazılmaz; eski yazılar aynı kalır.
+
 ## Kullanılan kavramlar
 - **Validation at the boundary**, **schema**, **defense in depth**, **strip unknown keys**, **exhaustive switch**.
 - **XSS (Cross-Site Scripting):** Sayfaya saldırganın kodunun girmesi; `javascript:` bağlantısı bunun bir yolu.

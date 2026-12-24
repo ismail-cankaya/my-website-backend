@@ -91,6 +91,6 @@ describe("postPublishSchema", () => {
     const content = { ...completeContent(), cover: null };
     content.translations.tr.title = "  ";
 
-    expect(publishErrorPaths(content)).toEqual(["cover", "translations.tr.title"]);
+    expect(publishErrorPaths(content)).toEqual(["translations.tr.title", "cover"]);
   });
 });
