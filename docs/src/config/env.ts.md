@@ -50,6 +50,9 @@ Test edilebilirlik için iki parça var: `parseEnv` saf bir fonksiyondur, testle
 ## `MEDIA_DIR` (Phase 7b)
 Yüklenen dosyaların klasörü; varsayılan `uploads`.
 
+## Phase 7c: e-posta ayarları
+`SMTP_URL` ve `CONTACT_NOTIFY_EMAIL` isteğe bağlıdır. `optional()` yardımcı fonksiyonu `.env` içindeki boş satırı "ayarlanmadı" sayar.
+
 ## Kullanılan kavramlar
 - **Fail Fast (erken çökme):** Yanlış yapılandırma ilk istekte değil, açılışta yakalanır. Yarı çalışan bir sunucu, hiç açılmayan bir sunucudan daha tehlikelidir.
 - **Twelve-Factor App, "Config" ilkesi:** Ayarlar koddan ayrı, ortamda tutulur.

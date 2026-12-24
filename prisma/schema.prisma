@@ -187,6 +187,20 @@ model Media {
   createdAt DateTime  @default(now())
 }
 
+// A message from the site's contact form, read in the admin panel.
+model ContactMessage {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  email     String
+  subject   String
+  message   String
+  locale    Locale // the language of the page it was sent from
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 // An admin who can sign in to the panel. Accounts are opened from the command
 // line (npm run admin:create); there is no sign-up page (Phase 5a, Decision 2).
 model User {
