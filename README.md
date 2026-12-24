@@ -1,6 +1,6 @@
 # my-website-backend
 
-Kurumsal sitenin API'si: Express 5, Prisma 7, PostgreSQL 18. Mimari kurallar: `my-website-docs/architecture.md`.
+Kişisel sitenin API'si: Express 5, Prisma 7, PostgreSQL 18. Mimari kurallar: `my-website-docs/architecture.md`.
 
 ## Gereksinimler
 
