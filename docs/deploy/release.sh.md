@@ -10,7 +10,7 @@
 2. Yedek alınır (ilk sürüm dışında).
 3. API derlenir, migration'lar uygulanır, API açılır.
 4. Site, açılan API'nin içeriğiyle derlenir ve açılır.
-5. Site HTTPS üzerinden kontrol edilir; sürüm kaydedilir, eski imajlar silinir (son 3 kalır).
+5. Site HTTPS üzerinden kontrol edilir; sürüm kaydedilir; eski imajlar (son 3 kalır) ve bir haftadır kullanılmayan derleme önbelleği silinir.
 
 ## Kullanılan kavramlar
 - **trap … ERR:** Bir komut başarısız olunca çalışacak işlevi belirler (`go_back`).

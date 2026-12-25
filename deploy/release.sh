@@ -53,6 +53,8 @@ remove_old_images() {
       xargs --no-run-if-empty -I{} docker image rm "my-website-$name:{}" >/dev/null || true
   done
   docker image prune --force >/dev/null
+  # What builds left behind and no build used for a week.
+  docker builder prune --force --filter until=168h >/dev/null
 }
 
 release() {
