@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main, test, "phase-*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The same PostgreSQL as on a developer's computer (compose.yaml).
+      - name: Start the database
+        run: |
+          cp .env.example .env
+          cp .env.test.example .env.test
+          npm run db:up
+      - run: npm run build
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run docs:check
+      - run: npm test
+      - run: npm run test:integration
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build --target tools .
+      - run: docker build .
+      - name: Check the deployment files
+        working-directory: deploy
+        run: |
+          cp .env.production.example .env
+          POSTGRES_PASSWORD=check JWT_SECRET=check RELEASE_TAG=check docker compose config --quiet
+          docker run --rm -e SITE_DOMAIN=example.com -e HSTS_MAX_AGE=60 -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+          shellcheck -x ./*.sh

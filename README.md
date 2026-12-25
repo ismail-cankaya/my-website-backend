@@ -30,7 +30,7 @@ PostgreSQL bilgisayarda 5432'de zaten kurulu olabileceği için Docker'daki veri
 
 `FRONTEND_URL` sitenin tam adresidir (`http://localhost:3000`): CORS ve Origin kuralı (aşağıda) yalnızca ona izin verir.
 
-`TRUST_PROXY` (varsayılan `0`): API'nin önünde kaç vekil sunucu (proxy) olduğunu söyler; giriş hız sınırı ziyaretçinin IP'sini `X-Forwarded-For`'dan bu sayıya göre okur. Yerelde `0`. Panel API'ye sitenin adresinden ulaşır (Next.js `rewrites`); Next.js bu başlığı eklemediği için o yoldan gelen bütün girişler tek IP sayılır. Canlıda (Phase 9) önündeki sunucu `/api/v1`'i doğrudan bu API'ye yönlendirmeli ve `X-Forwarded-For` eklemelidir.
+`TRUST_PROXY` (varsayılan `0`): API'nin önünde kaç vekil sunucu (proxy) olduğunu söyler; giriş hız sınırı ziyaretçinin IP'sini `X-Forwarded-For`'dan bu sayıya göre okur. Yerelde `0`. Panel API'ye sitenin adresinden ulaşır (Next.js `rewrites`); Next.js bu başlığı eklemediği için o yoldan gelen bütün girişler tek IP sayılır. Canlıda `1`: Caddy `/api/v1`'i doğrudan bu API'ye yönlendirir ve ziyaretçinin adresini ekler (`deploy/`).
 
 `MEDIA_DIR` (varsayılan `uploads`): panelden yüklenen görsellerin ve PDF'lerin klasörü. Veritabanıyla birlikte yedeklenir.
 
@@ -142,6 +142,20 @@ curl "localhost:4000/api/v1/posts/<slug>?locale=tr"
 
 Hata biçimi: `{ "error": { "code": "NOT_FOUND", "message": "..." } }`. Doğrulama hatalarında hatalı alanlar da listelenir: `"details": [{ "path": "locale", "message": "..." }]`.
 
+## Canlı sunucu ve otomatik testler
+
+`deploy/` sitenin tamamını (Caddy, site, API, PostgreSQL) tek bir sunucuda Docker ile çalıştırır:
+
+| Betik                | Ne yapar                                            |
+| -------------------- | --------------------------------------------------- |
+| `deploy/release.sh`  | Yeni sürümü yayına alır; hata olursa eskisine döner |
+| `deploy/rollback.sh` | Önceki sürüme döner                                 |
+| `deploy/backup.sh`   | Şifreli yedek alır                                  |
+| `deploy/restore.sh`  | Yedekten geri yükler                                |
+| `deploy/compose.sh`  | Çalışan sürüm için `docker compose`                 |
+
+Adım adım kılavuz: `my-website-docs/operations.md`. Her push'ta GitHub Actions bütün kontrolleri çalıştırır (`.github/workflows/ci.yml`).
+
 ## Klasör yapısı
 
 ```
@@ -157,6 +171,7 @@ src/
 ├─ app.ts              # Express uygulaması
 └─ server.ts           # Sunucuyu başlatır
 prisma/                # Şema, migration'lar, seed
+deploy/                # Canlı sunucu: Compose, Caddy, sürüm ve yedek betikleri
 test/integration/      # Gerçek veritabanıyla testler
 docs/                  # Her kod dosyasının Türkçe rehberi
 ```

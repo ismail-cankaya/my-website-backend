@@ -167,3 +167,8 @@ src/generated/
 
 # Uploaded pictures and documents (MEDIA_DIR)
 uploads/
+
+# Live server: settings, state and backups (deploy/)
+!deploy/.env.production.example
+deploy/.state/
+deploy/backups/

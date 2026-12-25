@@ -1,0 +1,123 @@
+# The live site on one server. Not started by hand: release.sh builds and starts
+# it, compose.sh passes any other command (./compose.sh logs -f backend).
+name: my-website
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+x-backend: &backend
+  environment: &backend-environment
+    NODE_ENV: production
+    PORT: "4000"
+    DATABASE_URL: postgresql://my_website:${POSTGRES_PASSWORD:?Set it in deploy/.env}@postgres:5432/my_website
+    FRONTEND_URL: https://${SITE_DOMAIN:?Set it in deploy/.env}
+    JWT_SECRET: ${JWT_SECRET:?Set it in deploy/.env}
+    MEDIA_DIR: /data/media
+    # One proxy reports the visitor's address: Caddy for the browser's own
+    # requests, Next.js for the contact form (it passes on what Caddy told it).
+    TRUST_PROXY: "1"
+    SMTP_URL: ${SMTP_URL:-}
+    CONTACT_NOTIFY_EMAIL: ${CONTACT_NOTIFY_EMAIL:-}
+  volumes:
+    - media:/data/media
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2-alpine
+    # The only service visitors can reach.
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-86400}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  frontend:
+    <<: *service
+    image: my-website-frontend:${RELEASE_TAG:?Use compose.sh or release.sh}
+    init: true
+    build:
+      context: ${FRONTEND_DIR:-../../my-website-frontend}
+      # `next build` reads the content from the running API. A build cannot join
+      # the services' network, so it uses the server's own, where "backend" is
+      # the port published below. The site then needs one API address only.
+      network: host
+      extra_hosts: ["backend:127.0.0.1"]
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+        API_URL: http://backend:4000
+        RELEASE_TAG: ${RELEASE_TAG}
+    environment:
+      NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+      API_URL: http://backend:4000
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/robots.txt"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  backend:
+    <<: [*service, *backend]
+    image: my-website-backend:${RELEASE_TAG}
+    init: true
+    build: { context: .. }
+    # Reachable from this server only; used while the site is built (above).
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      # 503 when the database does not answer.
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:4000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  postgres:
+    <<: *service
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: my_website
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: my_website
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "my_website", "-d", "my_website"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Run on demand only: ./compose.sh run --rm tools npm run admin:create -- …
+  tools:
+    <<: *backend
+    image: my-website-tools:${RELEASE_TAG}
+    build: { context: .., target: tools }
+    profiles: [tools]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Copies the encrypted backups to another provider (backup.sh).
+  rclone:
+    image: rclone/rclone:1
+    profiles: [tools]
+    environment:
+      RCLONE_LOG_LEVEL: ERROR
+      RCLONE_CONFIG_OFFSITE_TYPE: ${RCLONE_CONFIG_OFFSITE_TYPE:-s3}
+      RCLONE_CONFIG_OFFSITE_PROVIDER: ${RCLONE_CONFIG_OFFSITE_PROVIDER:-Other}
+      RCLONE_CONFIG_OFFSITE_ENDPOINT: ${RCLONE_CONFIG_OFFSITE_ENDPOINT:-}
+      RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID:-}
+      RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY:-}
+    volumes:
+      - ./backups:/backups:ro
+
+volumes:
+  postgres-data:
+  media:
+  caddy-data:
+  caddy-config:

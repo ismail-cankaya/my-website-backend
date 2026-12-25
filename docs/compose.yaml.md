@@ -51,4 +51,4 @@ test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d my_website"]
 
 ## Dikkat
 - Init betiği yalnızca volume **boşken** çalışır. Şifreyi sonradan değiştirmek ya da betiği yeniden çalıştırmak için volume silinmelidir: `docker compose down -v` (bütün yerel veri gider).
-- Bu dosya yalnızca geliştirme içindir; canlı veritabanı Phase 9'da ayrıca kurulacak.
+- Bu dosya yalnızca geliştirme içindir; canlı sunucunun dosyası `deploy/compose.yaml`.

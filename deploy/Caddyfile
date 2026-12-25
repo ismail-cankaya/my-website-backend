@@ -1,0 +1,25 @@
+# The front server: HTTPS certificates (obtained and renewed by itself), and who
+# answers which address. It replaces X-Forwarded-For with the visitor's real
+# address, so a visitor cannot invent one to get around the login limit.
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age={$HSTS_MAX_AGE}"
+		-Server
+		-Via
+	}
+
+	# Straight to Express, not through Next.js: Next.js would hide the address.
+	handle /api/v1/* {
+		reverse_proxy backend:4000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
