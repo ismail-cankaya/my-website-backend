@@ -22,11 +22,12 @@ Rehberin yolu, kod dosyasının yolunun aynısıdır; sonuna `.md` eklenir:
 7. **Veritabanı:** `compose.yaml` → `prisma.config.ts` → `prisma/schema.prisma` → `src/database/prisma.ts`
 8. **Örnek içerik:** `prisma/seed.ts` → `prisma/seed-data/seedDatabase.ts` → `projects.ts`
 9. **Testler:** `src/app.test.ts` → `src/modules/health/health.service.test.ts` → `vitest.integration.config.mts` → `test/integration/schema.integration.test.ts` → `test/integration/auth.integration.test.ts` → `test/integration/projects.admin.integration.test.ts` → `projects.publish.integration.test.ts`
-10. **Kalite araçları:** `eslint.config.mjs` → `vitest.config.mts` → `scripts/check-docs.mjs`
+10. **Canlı sunucu:** `Dockerfile` → `deploy/compose.yaml` → `deploy/Caddyfile` → `deploy/release.sh` → `deploy/backup.sh` → `deploy/restore.sh`
+11. **Kalite araçları:** `eslint.config.mjs` → `vitest.config.mts` → `scripts/check-docs.mjs`
 
 ## Kurallar
 - Kod dosyası eklenince veya değişince rehberi **aynı commit'te** yazılır/güncellenir.
 - `npm run docs:check` rehberi olmayan dosyayı bulur; her commit öncesi otomatik çalışır.
-- Kapsam: `src`, `prisma`, `scripts`, `test` altındaki `.ts`, `.mts`, `.js`, `.mjs`, `.cjs` dosyaları; kökteki yapılandırma dosyaları; ayrıca `compose.yaml`, `prisma/schema.prisma`, `docker/postgres/create-test-database.sql`.
+- Kapsam: `src`, `prisma`, `scripts`, `test` altındaki `.ts`, `.mts`, `.js`, `.mjs`, `.cjs` dosyaları; kökteki yapılandırma dosyaları; ayrıca `compose.yaml`, `prisma/schema.prisma`, `docker/postgres/create-test-database.sql`, `Dockerfile`, `deploy/` ve `.github/workflows/ci.yml`.
 - Kapsam dışı: Prisma'nın ürettiği `src/generated/` ve `prisma/migrations/`, JSON dosyaları.
 - Şablon: `my-website-docs/templates/code-guide-template.md`

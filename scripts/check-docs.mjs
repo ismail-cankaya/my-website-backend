@@ -18,11 +18,18 @@ const ROOT_FILES = [
   "vitest.integration.config.mts",
   "prisma.config.ts",
 ];
-// Not code by extension, but worth a guide: they shape the database.
+// Not code by extension, but worth a guide: they shape the database and the live server.
 const EXTRA_FILES = [
   "compose.yaml",
   path.join("prisma", "schema.prisma"),
   path.join("docker", "postgres", "create-test-database.sql"),
+  "Dockerfile",
+  path.join(".github", "workflows", "ci.yml"),
+  path.join("deploy", "compose.yaml"),
+  path.join("deploy", "Caddyfile"),
+  ...["lib", "compose", "release", "rollback", "backup", "restore"].map((name) =>
+    path.join("deploy", `${name}.sh`),
+  ),
 ];
 
 function listFilesRecursively(folder) {
